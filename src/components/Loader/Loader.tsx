@@ -5,31 +5,54 @@ import { usePrefersReducedMotion } from '@/hooks/useDevice';
 
 const LETTERS = 'ARJUN'.split('');
 
-/** Tiny 2D particle field — cheap, no WebGL needed during load. */
-function Particles() {
+/** Tiny 2D particle field — cheap, no WebGL needed during load; static under reduced motion. */
+function Particles({ reduced }: { reduced: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    const c = ref.current!;
-    const ctx = c.getContext('2d');
-    if (!ctx) return;
+    const c = ref.current;
+    const ctx = c?.getContext('2d');
+    if (!c || !ctx) return;
+
     const dpr = Math.min(window.devicePixelRatio, 2);
     const resize = () => {
       c.width = window.innerWidth * dpr;
       c.height = window.innerHeight * dpr;
     };
     resize();
+
     const pts = Array.from({ length: window.innerWidth < 700 ? 40 : 90 }, () => ({
-      x: Math.random(), y: Math.random(), v: 0.0004 + Math.random() * 0.0012, r: Math.random() * 1.4 + 0.3, a: Math.random(),
+      x: Math.random(),
+      y: Math.random(),
+      v: 0.0004 + Math.random() * 0.0012,
+      r: Math.random() * 1.4 + 0.3,
+      a: Math.random(),
     }));
-    let raf = 0;
-    const draw = () => {
+
+    const renderFrame = (step: boolean) => {
       ctx.clearRect(0, 0, c.width, c.height);
       for (const p of pts) {
-        p.y -= p.v;
-        if (p.y < 0) p.y = 1;
+        if (step) {
+          p.y -= p.v;
+          if (p.y < 0) p.y = 1;
+        }
         ctx.fillStyle = `rgba(197,255,85,${0.15 + p.a * 0.45})`;
         ctx.fillRect(p.x * c.width, p.y * c.height, p.r * dpr, p.r * dpr);
       }
+    };
+
+    if (reduced) {
+      renderFrame(false);
+      const onResize = () => {
+        resize();
+        renderFrame(false);
+      };
+      window.addEventListener('resize', onResize);
+      return () => window.removeEventListener('resize', onResize);
+    }
+
+    let raf = 0;
+    const draw = () => {
+      renderFrame(true);
       raf = requestAnimationFrame(draw);
     };
     draw();
@@ -38,7 +61,7 @@ function Particles() {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
     };
-  }, []);
+  }, [reduced]);
   return <canvas ref={ref} className="absolute inset-0 h-full w-full" aria-hidden />;
 }
 
@@ -67,19 +90,19 @@ export function Loader() {
         <motion.div
           key="loader"
           className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-ink"
-          exit={{ clipPath: 'inset(0 0 100% 0)' }}
-          transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}
+          exit={reduced ? { opacity: 0 } : { clipPath: 'inset(0 0 100% 0)' }}
+          transition={{ duration: reduced ? 0.2 : 0.9, ease: [0.76, 0, 0.24, 1] }}
           role="status"
           aria-live="polite"
           aria-label={`Loading ARJUN, ${progress} percent`}
         >
-          <Particles />
+          <Particles reduced={reduced} />
           <div className="relative flex overflow-hidden font-display text-[16vw] font-black leading-none tracking-tightest sm:text-[10vw]" aria-hidden>
             {LETTERS.map((l, i) => (
               <motion.span
                 key={i}
                 className={i === 2 ? 'text-acid' : 'text-bone'}
-                initial={{ y: '105%' }}
+                initial={reduced ? false : { y: '105%' }}
                 animate={{ y: '0%' }}
                 transition={{ delay: 0.05 * i, duration: 0.8, ease: [0.2, 0.7, 0.2, 1] }}
               >

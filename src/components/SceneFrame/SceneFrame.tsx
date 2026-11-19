@@ -100,7 +100,8 @@ export function SceneFrame<P extends SceneBaseProps>({
   return (
     <div
       ref={ref}
-      className={`relative overflow-hidden ${className}`}
+      data-scene-frame=""
+      className={`relative isolate overflow-hidden ${className}`}
       onPointerDown={engageOnMouse}
       onPointerLeave={(e) => e.pointerType === 'mouse' && setEngaged(false)}
       data-lenis-prevent={engaged ? '' : undefined}

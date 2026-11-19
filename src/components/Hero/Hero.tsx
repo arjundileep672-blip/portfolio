@@ -3,8 +3,10 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import gsap from 'gsap';
 import { ArrowDown, ArrowUpRight, RotateCcw } from 'lucide-react';
 import { SceneFrame } from '@/components/SceneFrame/SceneFrame';
+import { ContourBackdrop } from '@/components/editorial/ContourBackdrop';
 import { Magnetic } from '@/components/ui/Motion';
 import { useUnbound } from '@/context/UnboundContext';
+import { useFinePointer, usePrefersReducedMotion } from '@/hooks/useDevice';
 import { site } from '@/data/site';
 import type { HeroInteraction, HeroSceneProps } from '@/scenes/types';
 
@@ -21,19 +23,37 @@ function HeroFallback() {
   );
 }
 
-/** Live pointer readout — minimal technical telemetry detail. */
-function PointerReadout() {
+/** Live pointer readout — throttled via rAF and active on fine pointers only. */
+function PointerReadout({ enabled }: { enabled: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
+
   useEffect(() => {
-    const on = (e: PointerEvent) => {
+    if (!enabled) return;
+    let raf = 0;
+    let latestX = 0;
+    let latestY = 0;
+
+    const flush = () => {
+      raf = 0;
       if (!ref.current) return;
-      const x = (e.clientX / innerWidth) * 2 - 1;
-      const y = -((e.clientY / innerHeight) * 2 - 1);
+      const x = (latestX / Math.max(1, window.innerWidth)) * 2 - 1;
+      const y = -((latestY / Math.max(1, window.innerHeight)) * 2 - 1);
       ref.current.textContent = `${x >= 0 ? '+' : ''}${x.toFixed(2)} / ${y >= 0 ? '+' : ''}${y.toFixed(2)}`;
     };
-    window.addEventListener('pointermove', on, { passive: true });
-    return () => window.removeEventListener('pointermove', on);
-  }, []);
+
+    const onMove = (e: PointerEvent) => {
+      latestX = e.clientX;
+      latestY = e.clientY;
+      if (!raf) raf = requestAnimationFrame(flush);
+    };
+
+    window.addEventListener('pointermove', onMove, { passive: true });
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener('pointermove', onMove);
+    };
+  }, [enabled]);
+
   return <span ref={ref} className="tabular-nums">+0.00 / +0.00</span>;
 }
 
@@ -48,18 +68,31 @@ const GRID_COORDS = [
   { id: 'c8', top: '74%', left: '66%', label: 'LAT-C9 // +66.05, +26.80' },
 ] as const;
 
-/** Ambient cursor-following spotlight that illuminates the cyber grid and reveals technical coordinates. */
-function CursorSpotlightGrid() {
+/**
+ * Architectural coordinate grid with fine-pointer cursor spotlight.
+ * Caches bounding rect on mount/resize and batches updates via requestAnimationFrame.
+ */
+function CursorSpotlightGrid({ interactive }: { interactive: boolean }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const reticleCoordRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const el = containerRef.current;
-    if (!el) return;
-    const onMove = (e: PointerEvent) => {
-      const rect = el.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
+    if (!el || !interactive) return;
+
+    let rect = el.getBoundingClientRect();
+    let raf = 0;
+    let clientX = rect.left + rect.width * 0.7;
+    let clientY = rect.top + rect.height * 0.48;
+
+    const updateRect = () => {
+      rect = el.getBoundingClientRect();
+    };
+
+    const flush = () => {
+      raf = 0;
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
       el.style.setProperty('--spot-x', `${x}px`);
       el.style.setProperty('--spot-y', `${y}px`);
       if (reticleCoordRef.current) {
@@ -68,9 +101,21 @@ function CursorSpotlightGrid() {
         reticleCoordRef.current.textContent = `[${String(gx).padStart(2, '0')}:${String(gy).padStart(2, '0')}] ${(x / Math.max(1, rect.width)).toFixed(3)} / ${(y / Math.max(1, rect.height)).toFixed(3)}`;
       }
     };
+
+    const onMove = (e: PointerEvent) => {
+      clientX = e.clientX;
+      clientY = e.clientY;
+      if (!raf) raf = requestAnimationFrame(flush);
+    };
+
+    window.addEventListener('resize', updateRect, { passive: true });
     window.addEventListener('pointermove', onMove, { passive: true });
-    return () => window.removeEventListener('pointermove', onMove);
-  }, []);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener('resize', updateRect);
+      window.removeEventListener('pointermove', onMove);
+    };
+  }, [interactive]);
 
   return (
     <div
@@ -84,60 +129,57 @@ function CursorSpotlightGrid() {
       }
       aria-hidden
     >
-      {/* Base dim architectural grid */}
-      <div className="grid-lines absolute inset-0 opacity-25 [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_78%)]" />
+      {/* Generative topographic contour field */}
+      <ContourBackdrop variant="dark" seed={1} density="sparse" className="opacity-70" />
 
-      {/* Soft ambient cursor spotlight glow */}
-      <div
-        className="absolute inset-0 transition-opacity duration-500"
-        style={{
-          background:
-            'radial-gradient(480px circle at var(--spot-x) var(--spot-y), rgba(197, 255, 85, 0.085), rgba(159, 212, 255, 0.03) 42%, transparent 72%)',
-        }}
-      />
+      {/* Base architectural hairline grid */}
+      <div className="grid-lines absolute inset-0 opacity-20 [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_78%)]" />
 
-      {/* Cursor-revealed acid grid + intersection nodes + technical coordinates */}
-      <div
-        className="grid-lines-acid absolute inset-0"
-        style={{
-          maskImage:
-            'radial-gradient(310px circle at var(--spot-x) var(--spot-y), black 0%, rgba(0,0,0,0.45) 52%, transparent 100%)',
-          WebkitMaskImage:
-            'radial-gradient(310px circle at var(--spot-x) var(--spot-y), black 0%, rgba(0,0,0,0.45) 52%, transparent 100%)',
-        }}
-      >
-        {GRID_COORDS.map((c) => (
-          <div
-            key={c.id}
-            className="absolute flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.2em] text-acid/75"
-            style={{ top: c.top, left: c.left }}
-          >
-            <span className="inline-block h-1 w-1 bg-acid" />
-            <span>{c.label}</span>
-          </div>
-        ))}
-
-        {/* Live floating micro-coordinate HUD tag anchored to cursor spotlight */}
+      {/* Cursor-revealed acid grid + intersection nodes + technical coordinates (fine pointers only) */}
+      {interactive && (
         <div
-          className="hidden items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.18em] text-acid/85 lg:flex"
+          className="grid-lines-acid absolute inset-0"
           style={{
-            position: 'absolute',
-            left: 'calc(var(--spot-x) + 18px)',
-            top: 'calc(var(--spot-y) + 18px)',
+            maskImage:
+              'radial-gradient(280px circle at var(--spot-x) var(--spot-y), black 0%, rgba(0,0,0,0.4) 50%, transparent 100%)',
+            WebkitMaskImage:
+              'radial-gradient(280px circle at var(--spot-x) var(--spot-y), black 0%, rgba(0,0,0,0.4) 50%, transparent 100%)',
           }}
         >
-          <span className="h-1.5 w-1.5 border border-acid/80" />
-          <span ref={reticleCoordRef} className="tabular-nums">
-            [08:05] 0.700 / 0.480
-          </span>
+          {GRID_COORDS.map((c) => (
+            <div
+              key={c.id}
+              className="absolute flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.2em] text-acid/75"
+              style={{ top: c.top, left: c.left }}
+            >
+              <span className="inline-block h-1 w-1 bg-acid" />
+              <span>{c.label}</span>
+            </div>
+          ))}
+
+          <div
+            className="hidden items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.18em] text-acid/85 lg:flex"
+            style={{
+              position: 'absolute',
+              left: 'calc(var(--spot-x) + 18px)',
+              top: 'calc(var(--spot-y) + 18px)',
+            }}
+          >
+            <span className="h-1.5 w-1.5 border border-acid/80" />
+            <span ref={reticleCoordRef} className="tabular-nums">
+              [08:05] 0.700 / 0.480
+            </span>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
 
 export function Hero() {
   const { loaded, heroResetSignal, secretSignal, resetHero, scrollTo } = useUnbound();
+  const fine = useFinePointer();
+  const reduced = usePrefersReducedMotion();
   const root = useRef<HTMLElement>(null);
   const [lastAction, setLastAction] = useState<string>('IDLE');
   const { scrollYProgress } = useScroll({ target: root, offset: ['start start', 'end start'] });
@@ -146,7 +188,7 @@ export function Hero() {
   const sceneScale = useTransform(scrollYProgress, [0, 1], [1, 0.88]);
 
   useEffect(() => {
-    if (!loaded || !root.current) return;
+    if (!loaded || !root.current || reduced) return;
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
       tl.from('[data-hero="char"]', { yPercent: 115, duration: 1.4, stagger: 0.045 })
@@ -155,30 +197,29 @@ export function Hero() {
         .from('[data-hero="rule"]', { scaleX: 0, transformOrigin: 'left', duration: 1.2 }, '-=1.1');
     }, root);
     return () => ctx.revert();
-  }, [loaded]);
+  }, [loaded, reduced]);
 
   const onInteract = (t: HeroInteraction) =>
     setLastAction(t === 'transform' ? 'MORPH' : t === 'reset' ? 'RESET' : 'OVERDRIVE');
+
+  const interactiveSpotlight = fine && !reduced;
 
   return (
     <section
       id="home"
       ref={root}
+      data-surface="dark"
       aria-labelledby="hero-title"
-      className="relative min-h-[100svh] overflow-hidden bg-ink outline-none lg:h-[100svh] lg:min-h-[640px]"
+      className="relative min-h-[100svh] overflow-hidden bg-ink text-bone outline-none lg:h-[100svh] lg:min-h-[640px]"
     >
-      {/* Interactive Cursor-Following Spotlight Grid + Atmospheric Backlight Glow */}
-      <CursorSpotlightGrid />
-      <div
-        className="pointer-events-none absolute right-[4%] top-1/2 h-[54vmin] w-[54vmin] -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(197,255,85,0.11)_0%,rgba(159,212,255,0.05)_42%,transparent_72%)] blur-3xl"
-        aria-hidden
-      />
+      {/* Topographic Contours & Architectural Grid */}
+      <CursorSpotlightGrid interactive={interactiveSpotlight} />
 
       {/* 3D Sculpture Canvas with explicit cross-browser top/bottom mask so rings never collide with navbar */}
       <motion.div
         className="absolute inset-0"
         style={{
-          scale: sceneScale,
+          scale: reduced ? 1 : sceneScale,
           maskImage:
             'linear-gradient(to bottom, transparent 0px, transparent 84px, black 175px, black 88%, transparent 100%)',
           WebkitMaskImage:
@@ -196,32 +237,37 @@ export function Hero() {
         />
       </motion.div>
 
-      {/* Depth-layering vignette behind left-side typography so "ARJUN" ("UN") stays razor-sharp against the 3D scene */}
+      {/* Clean directional scrim behind left-side typography so letterforms read sharply against the 3D scene */}
       <div
-        className="pointer-events-none absolute inset-y-0 left-0 z-[5] w-full bg-[radial-gradient(ellipse_62%_55%_at_26%_62%,rgba(8,10,8,0.88)_0%,rgba(8,10,8,0.45)_55%,transparent_85%)]"
+        className="pointer-events-none absolute inset-y-0 left-0 z-[5] w-full bg-[radial-gradient(ellipse_62%_55%_at_24%_64%,rgba(8,10,8,0.84)_0%,rgba(8,10,8,0.42)_54%,transparent_84%)]"
         aria-hidden
       />
 
       {/* Editorial Overlay Typography */}
       <motion.div
-        style={{ y: textY, opacity: fade }}
-        className="pointer-events-none relative z-10 flex min-h-[100svh] flex-col justify-between section-pad pb-6 pt-20 sm:pb-8 sm:pt-24 lg:h-full"
+        style={reduced ? undefined : { y: textY, opacity: fade }}
+        className="pointer-events-none relative z-10 flex min-h-[100svh] flex-col justify-between section-pad pb-20 pt-20 sm:pb-8 sm:pt-24 lg:h-full"
       >
-        {/* Minimal Top Status & Telemetry Row */}
-        <div className="flex items-center justify-between gap-4">
-          <div
-            data-hero="fade"
-            className="inline-flex items-center gap-2.5 border border-line/70 bg-ink/60 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-bone/80 backdrop-blur-md"
-          >
-            <span className="h-1.5 w-1.5 shrink-0 animate-pulseDot rounded-full bg-acid" aria-hidden />
-            <span>{site.status}</span>
+        {/* Minimal Colophon & Telemetry Row */}
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line/70 pb-3">
+          <div className="flex flex-wrap items-center gap-4">
+            <div
+              data-hero="fade"
+              className="inline-flex items-center gap-2.5 border border-line bg-ink px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-bone/85"
+            >
+              <span className="h-1.5 w-1.5 shrink-0 animate-pulseDot rounded-full bg-acid" aria-hidden />
+              <span>{site.status}</span>
+            </div>
+            <span data-hero="fade" className="hidden font-mono text-[10px] uppercase tracking-[0.2em] text-muted sm:inline">
+              ARJUN // ED. 01 · INTERACTIVE WEBGL
+            </span>
           </div>
           <div
             data-hero="fade"
             className="hidden items-center gap-4 font-mono text-[10px] uppercase tracking-[0.18em] text-muted md:flex"
             aria-hidden
           >
-            <PointerReadout />
+            <PointerReadout enabled={interactiveSpotlight} />
             <span className="text-line">/</span>
             <span>
               SYS <span className="text-acid">{lastAction}</span>
@@ -229,18 +275,16 @@ export function Hero() {
           </div>
         </div>
 
-        {/* Center/Bottom Hero Composition */}
-        <div className="mt-12 sm:mt-0">
+        {/* Center/Bottom Editorial Composition */}
+        <div className="mt-10 sm:mt-0">
           <p data-hero="fade" className="ub-label mb-3 tracking-[0.24em] text-bone/70 sm:mb-4">
-            {site.creator} &nbsp;—&nbsp; AI/ML &amp; Software Engineering
+            {site.creator} &nbsp;—&nbsp; {site.role}
           </p>
 
           <h1
             id="hero-title"
-            className="display-xl relative select-none lg:text-[clamp(4.5rem,12.2vw,13.6rem)]"
-            style={{
-              textShadow: '0 6px 28px rgba(8, 10, 8, 0.95), 0 18px 60px rgba(8, 10, 8, 0.85)',
-            }}
+            className="relative select-none font-display font-black uppercase leading-[0.83] tracking-tightest"
+            style={{ fontSize: 'clamp(3.1rem, 13.4vw, 14.8rem)' }}
             aria-label="ARJUN"
           >
             <span className="flex overflow-hidden" aria-hidden>
@@ -248,7 +292,7 @@ export function Hero() {
                 <span
                   key={i}
                   data-hero="char"
-                  className={`inline-block ${i === 2 ? 'text-acid drop-shadow-[0_0_28px_rgba(197,255,85,0.28)]' : ''}`}
+                  className={`inline-block ${i === 2 ? 'text-acid' : 'text-bone'}`}
                 >
                   {c}
                 </span>
@@ -256,7 +300,10 @@ export function Hero() {
             </span>
           </h1>
 
-          <div data-hero="rule" className="my-4 h-px w-full bg-gradient-to-r from-bone/30 via-line to-transparent sm:my-6" aria-hidden />
+          <div data-hero="rule" className="my-5 flex items-center sm:my-6" aria-hidden>
+            <span className="h-px w-8 bg-acid" />
+            <span className="h-px flex-1 bg-line" />
+          </div>
 
           <div className="grid gap-5 lg:grid-cols-12 lg:items-end lg:gap-6">
             <div className="lg:col-span-6">
@@ -277,7 +324,7 @@ export function Hero() {
                   cursor="Explore"
                   className="ub-cta-primary group h-11 w-full justify-center gap-3 px-6 font-mono text-xs font-semibold uppercase tracking-[0.15em] sm:h-12 sm:w-auto"
                 >
-                  <span>Explore My Work</span>
+                  <span>Explore Work</span>
                   <ArrowDown size={14} className="transition-transform duration-300 group-hover:translate-y-0.5" aria-hidden />
                 </Magnetic>
               </div>
@@ -285,7 +332,7 @@ export function Hero() {
                 <Magnetic
                   onClick={() => scrollTo('contact')}
                   cursor="Say hi"
-                  className="ub-cta-secondary group h-11 w-full justify-center gap-3 px-5 font-mono text-xs uppercase tracking-[0.15em] backdrop-blur-xl sm:h-12 sm:w-auto sm:px-6"
+                  className="ub-cta-secondary group h-11 w-full justify-center gap-3 px-5 font-mono text-xs uppercase tracking-[0.15em] sm:h-12 sm:w-auto sm:px-6"
                 >
                   <span>Get in Touch</span>
                   <ArrowUpRight
@@ -299,7 +346,7 @@ export function Hero() {
                 <button
                   type="button"
                   onClick={resetHero}
-                  className="ub-cta-secondary inline-flex h-11 items-center justify-center px-3.5 backdrop-blur-xl sm:h-12"
+                  className="ub-cta-secondary inline-flex h-11 items-center justify-center px-3.5 sm:h-12"
                   aria-label="Reset 3D camera"
                   title="Reset 3D camera"
                   data-cursor="Reset"
@@ -310,7 +357,7 @@ export function Hero() {
             </div>
           </div>
 
-          <div className="mt-5 flex items-center justify-between sm:mt-7">
+          <div className="mt-5 flex items-center gap-6 sm:mt-7">
             <button
               type="button"
               data-hero="fade"
@@ -323,6 +370,9 @@ export function Hero() {
               </span>
               Scroll
             </button>
+            <span data-hero="fade" className="hidden font-mono text-[10px] uppercase tracking-[0.18em] text-muted sm:inline">
+              PLATE 01 // LIQUID-CHROME SCULPTURE
+            </span>
           </div>
         </div>
       </motion.div>

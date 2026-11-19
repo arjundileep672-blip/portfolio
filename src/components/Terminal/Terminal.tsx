@@ -29,7 +29,18 @@ function TypedLines({ lines, animate, onDone }: { lines: Line[]; animate: boolea
     <>
       {lines.slice(0, count).map((l, i) => (
         <div key={i} className={`whitespace-pre-wrap break-words ${toneClass[l.tone ?? 'out']}`}>
-          {l.href ? <a href={l.href} target={l.href.startsWith('mailto:') ? undefined : '_blank'} rel="noopener noreferrer" className="underline decoration-line underline-offset-4 hover:text-acid hover:decoration-acid">{l.text}</a> : l.text || '\u00A0'}
+          {l.href ? (
+            <a
+              href={l.href}
+              target={l.href.startsWith('mailto:') ? undefined : '_blank'}
+              rel="noopener noreferrer"
+              className="underline decoration-line underline-offset-4 hover:text-acid hover:decoration-acid"
+            >
+              {l.text}
+            </a>
+          ) : (
+            l.text || '\u00A0'
+          )}
         </div>
       ))}
     </>
@@ -87,26 +98,49 @@ export function Terminal() {
   const quick = ['help', 'whoami', 'neofetch', 'projects', 'skills', 'clear'];
 
   return (
-    <section id="terminal" aria-labelledby="terminal-title" className="relative border-t border-line section-pad py-24 outline-none sm:py-32">
-      <div className="grid gap-12 lg:grid-cols-12">
-        <div className="lg:col-span-4">
-          <SectionTag index="07" label="Console" />
-          <SplitReveal id="terminal-title" text="Direct interface." className="display-md mt-10 max-w-[12ch]" />
-          <p className="mt-5 max-w-xs text-[14px] leading-relaxed text-bone/65">
-            Interactive shell with live command execution, tab completion, and history.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-2" aria-label="Quick commands">
-            {quick.map((q) => (
-              <button key={q} type="button" className="ub-btn" onClick={() => { run(q); input.current?.focus({ preventScroll: true }); }}>{q}</button>
-            ))}
+    <section
+      id="terminal"
+      data-surface="dark"
+      aria-labelledby="terminal-title"
+      className="relative border-t border-line bg-ink text-bone section-pad py-24 outline-none sm:py-32"
+    >
+      <SectionTag index="07" label="Console" annotation="ARJUN-SH // TTY1" />
+
+      <div className="mt-10 grid gap-12 lg:grid-cols-12">
+        <div className="flex flex-col justify-between lg:col-span-4">
+          <div>
+            <SplitReveal id="terminal-title" text="Direct interface." className="display-md max-w-[12ch]" />
+            <p className="mt-5 max-w-xs text-[14px] leading-relaxed text-bone/65">
+              Interactive shell with live command execution, tab completion, and history.
+            </p>
+          </div>
+          <div className="mt-8">
+            <p className="ub-label mb-3">Quick dispatch</p>
+            <div className="flex flex-wrap gap-2" aria-label="Quick commands">
+              {quick.map((q) => (
+                <button
+                  key={q}
+                  type="button"
+                  className="ub-btn"
+                  onClick={() => { run(q); input.current?.focus({ preventScroll: true }); }}
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
         <div className="lg:col-span-8">
-          <div className="overflow-hidden border border-line bg-[#060806] shadow-[0_0_0_1px_rgba(197,255,85,0.03)]" onClick={() => input.current?.focus({ preventScroll: true })}>
-            <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
-              <div className="flex gap-1.5" aria-hidden>
-                <span className="h-2.5 w-2.5 bg-line" /><span className="h-2.5 w-2.5 bg-line" /><span className="h-2.5 w-2.5 bg-acid" />
+          <div
+            className="overflow-hidden border border-line bg-[#060806]"
+            onClick={() => input.current?.focus({ preventScroll: true })}
+          >
+            <div className="flex items-center justify-between border-b border-line bg-ink-2/90 px-4 py-2.5">
+              <div className="flex items-center gap-1.5" aria-hidden>
+                <span className="h-2 w-2 bg-line" />
+                <span className="h-2 w-2 bg-line" />
+                <span className="h-2 w-2 bg-acid" />
               </div>
               <span className="ub-label">ARJUN / SYSTEM TERMINAL</span>
               <span className="ub-label hidden sm:inline">tty1</span>
@@ -122,13 +156,24 @@ export function Terminal() {
               {entries.map((en, idx) => (
                 <div key={en.id} className="mb-2">
                   {en.cmd !== undefined && (
-                    <div><span className="text-acid">arjun@system</span><span className="text-muted">:~$</span> <span className="text-bone">{en.cmd}</span></div>
+                    <div>
+                      <span className="text-acid">arjun@system</span>
+                      <span className="text-muted">:~$</span>{' '}
+                      <span className="text-bone">{en.cmd}</span>
+                    </div>
                   )}
-                  <TypedLines lines={en.lines} animate={!reduced && idx === entries.length - 1 && en.id !== 0} onDone={() => idx === entries.length - 1 && setBusy(false)} />
+                  <TypedLines
+                    lines={en.lines}
+                    animate={!reduced && idx === entries.length - 1 && en.id !== 0}
+                    onDone={() => idx === entries.length - 1 && setBusy(false)}
+                  />
                 </div>
               ))}
               <div className="flex items-center">
-                <label htmlFor="terminal-input" className="shrink-0"><span className="text-acid">arjun@system</span><span className="text-muted">:~$</span>&nbsp;</label>
+                <label htmlFor="terminal-input" className="shrink-0">
+                  <span className="text-acid">arjun@system</span>
+                  <span className="text-muted">:~$</span>&nbsp;
+                </label>
                 <div className="relative flex-1">
                   <input
                     id="terminal-input"
@@ -144,7 +189,8 @@ export function Terminal() {
                     style={{ cursor: 'text' }}
                   />
                   <span aria-hidden className="pointer-events-none absolute top-0 whitespace-pre text-transparent">
-                    {value}<span className="ml-px inline-block h-[1.1em] w-[0.6em] translate-y-[0.2em] animate-blink bg-acid" />
+                    {value}
+                    <span className="ml-px inline-block h-[1.1em] w-[0.6em] translate-y-[0.2em] animate-blink bg-acid" />
                   </span>
                 </div>
               </div>

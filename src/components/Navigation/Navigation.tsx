@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion, useScroll } from 'framer-motion';
 import { Command, Menu, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { navItems } from '@/data/site';
@@ -10,6 +10,8 @@ const ids = navItems.map((n) => n.id);
 export function Navigation() {
   const { scrollTo, setPaletteOpen, loaded } = useUnbound();
   const active = useActiveSection(ids);
+  const reduced = useReducedMotion();
+  const { scrollYProgress } = useScroll();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -34,21 +36,22 @@ export function Navigation() {
 
   return (
     <motion.header
-      className="fixed inset-x-0 top-0 z-50 bg-gradient-to-b from-ink/95 via-ink/70 to-transparent pb-4 pt-3 section-pad sm:pt-4"
-      initial={{ y: -80, opacity: 0 }}
+      data-surface="dark"
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 pt-3 section-pad sm:pt-4"
+      initial={reduced ? false : { y: -80, opacity: 0 }}
       animate={loaded ? { y: 0, opacity: 1 } : {}}
       transition={{ duration: 0.8, delay: 0.3, ease: [0.2, 0.7, 0.2, 1] }}
     >
       <nav
         aria-label="Primary"
-        className={`mx-auto flex h-12 items-center justify-between gap-4 border px-3 transition-all duration-500 sm:px-4 ${
-          scrolled ? 'border-line bg-ink/90 shadow-[0_8px_32px_rgba(0,0,0,0.65)] backdrop-blur-xl' : 'border-line/60 bg-ink/80 shadow-[0_8px_28px_rgba(0,0,0,0.5)] backdrop-blur-xl'
+        className={`pointer-events-auto relative mx-auto flex h-12 items-center justify-between gap-4 border px-3 text-bone transition-colors duration-300 sm:px-4 ${
+          scrolled ? 'border-line bg-ink/95' : 'border-line/80 bg-ink/90'
         }`}
       >
         <a
           href="#home"
           onClick={(e) => { e.preventDefault(); go('home'); }}
-          className="group flex items-center gap-2 font-display text-sm font-bold tracking-[-0.02em]"
+          className="group flex items-center gap-2 font-display text-sm font-bold tracking-[-0.02em] text-bone"
           data-cursor="Home"
         >
           <span className="inline-block h-2 w-2 bg-acid transition-transform duration-500 group-hover:rotate-45" aria-hidden />
@@ -67,7 +70,11 @@ export function Navigation() {
                 }`}
               >
                 {active === n.id && (
-                  <motion.span layoutId="nav-active" className="absolute inset-x-3 -bottom-px h-px bg-acid" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />
+                  <motion.span
+                    layoutId="nav-active"
+                    className="absolute inset-x-3 -bottom-px h-px bg-acid"
+                    transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                  />
                 )}
                 {n.label}
               </a>
@@ -97,6 +104,14 @@ export function Navigation() {
             {open ? <X size={16} /> : <Menu size={16} />}
           </button>
         </div>
+
+        {!reduced && (
+          <motion.span
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left bg-acid"
+            style={{ scaleX: scrollYProgress }}
+          />
+        )}
       </nav>
 
       <AnimatePresence>
@@ -104,8 +119,8 @@ export function Navigation() {
           <motion.div
             id="mobile-menu"
             data-lenis-prevent
-            className="fixed inset-0 top-0 -z-10 flex flex-col justify-between overflow-y-auto bg-ink px-5 pb-8 pt-20 sm:px-6 sm:pb-10 sm:pt-24 lg:hidden"
-            initial={{ clipPath: 'inset(0 0 100% 0)' }}
+            className="pointer-events-auto fixed inset-0 top-0 -z-10 flex flex-col justify-between overflow-y-auto bg-ink px-5 pb-8 pt-20 text-bone sm:px-6 sm:pb-10 sm:pt-24 lg:hidden"
+            initial={reduced ? false : { clipPath: 'inset(0 0 100% 0)' }}
             animate={{ clipPath: 'inset(0 0 0% 0)' }}
             exit={{ clipPath: 'inset(0 0 100% 0)' }}
             transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
@@ -114,7 +129,7 @@ export function Navigation() {
               {navItems.map((n, i) => (
                 <motion.li
                   key={n.id}
-                  initial={{ opacity: 0, y: 30 }}
+                  initial={reduced ? false : { opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.15 + i * 0.05 }}
                   className="border-b border-line"

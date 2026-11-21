@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { UnboundProvider, useUnbound } from '@/context/UnboundContext';
+import { useScrollAnimations } from '@/animations/useScrollAnimations';
 import { useKonami } from '@/hooks/useKonami';
 import { Loader } from '@/components/Loader/Loader';
 import { Navigation } from '@/components/Navigation/Navigation';
@@ -18,13 +19,15 @@ import { Footer, Toast } from '@/components/Footer/Footer';
 
 function Shell() {
   const { unleash, scrollTo } = useUnbound();
+  const stageRef = useRef<HTMLDivElement>(null);
   useKonami(unleash);
+  useScrollAnimations(stageRef);
 
   useEffect(() => {
     console.log(
       '%cARJUN%c\nThink beyond. Build without limits.\nHello, fellow engineer — this site is built with React, Three.js, R3F, GSAP & Framer Motion.\nTry the Konami code, or `arjun --unleash` in the terminal.',
-      'color:#C5FF55;font:900 28px sans-serif;letter-spacing:-2px',
-      'color:#858B80;font:12px monospace',
+      'color:#D97796;font:900 28px sans-serif;letter-spacing:-2px',
+      'color:#B69DA9;font:12px monospace',
     );
     // Honour deep links (#projects) after load.
     const hash = window.location.hash.slice(1);
@@ -33,15 +36,33 @@ function Shell() {
   }, []);
 
   return (
-    <div className="grain relative">
-      <a href="#main" className="sr-only fixed left-4 top-4 z-[300] bg-acid px-4 py-2 font-mono text-xs uppercase text-ink focus:not-sr-only">
+    <div
+      id="app-stage"
+      ref={stageRef}
+      className="grain relative bg-[var(--atmo-bg)] text-noir-ivory"
+    >
+      {/* Atmospheric ambient burgundy/rose glow modulated cleanly by scroll */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0"
+        style={{
+          opacity: 'var(--atmo-glow-opacity, 0.6)',
+          background:
+            'radial-gradient(ellipse 80% 55% at 50% 24%, var(--atmo-glow, rgba(217, 119, 150, 0.12)) 0%, transparent 72%)',
+        }}
+      />
+
+      <a
+        href="#main"
+        className="sr-only fixed left-4 top-4 z-[300] bg-noir-rose px-4 py-2 font-mono text-xs uppercase text-noir-deep focus:not-sr-only"
+      >
         Skip to content
       </a>
       <Loader />
       <Cursor />
       <Navigation />
       <CommandPalette />
-      <main id="main">
+      <main id="main" className="relative z-[1]">
         <Hero />
         <About />
         <Skills />

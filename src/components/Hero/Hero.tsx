@@ -1,10 +1,9 @@
 import { lazy, useEffect, useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
 import gsap from 'gsap';
 import { ArrowDown } from 'lucide-react';
 import { SceneFrame } from '@/components/SceneFrame/SceneFrame';
 import { ContourBackdrop } from '@/components/editorial/ContourBackdrop';
-import { Magnetic } from '@/components/ui/Motion';
+import { Magnetic, ParallaxLayer, SplitReveal } from '@/components/ui/Motion';
 import { useUnbound } from '@/context/UnboundContext';
 import { useFinePointer, usePrefersReducedMotion } from '@/hooks/useDevice';
 import type { HeroSceneProps } from '@/scenes/types';
@@ -14,9 +13,9 @@ const HeroScene = lazy(() => import('@/scenes/HeroScene'));
 function HeroFallback() {
   return (
     <div className="absolute inset-0 flex items-center justify-center lg:justify-end lg:pr-[10vw]" aria-hidden>
-      <div className="relative h-[52vmin] w-[52vmin] rounded-full border border-line">
-        <div className="absolute inset-[12%] rounded-full border border-acid/40" />
-        <div className="absolute inset-[30%] rounded-full bg-acid/10" />
+      <div className="relative h-[52vmin] w-[52vmin] rounded-full border border-noir-line">
+        <div className="absolute inset-[12%] rounded-full border border-noir-rose/40" />
+        <div className="absolute inset-[30%] rounded-full bg-noir-rose/10" />
       </div>
     </div>
   );
@@ -101,18 +100,14 @@ export function Hero() {
   const fine = useFinePointer();
   const reduced = usePrefersReducedMotion();
   const root = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: root, offset: ['start start', 'end start'] });
-  const textY = useTransform(scrollYProgress, [0, 1], ['0%', '-28%']);
-  const fade = useTransform(scrollYProgress, [0, 0.72], [1, 0]);
-  const sceneScale = useTransform(scrollYProgress, [0, 1], [1, 0.9]);
 
   useEffect(() => {
     if (!loaded || !root.current || reduced) return;
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
-      tl.from('[data-hero="char"]', { yPercent: 115, duration: 1.35, stagger: 0.045 })
-        .from('[data-hero="line"]', { yPercent: 110, opacity: 0, duration: 1.0 }, '-=0.95')
-        .from('[data-hero="fade"]', { opacity: 0, y: 14, duration: 0.85 }, '-=0.75');
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+      tl.from('[data-hero="char"]', { yPercent: 115, duration: 1.25, stagger: 0.045, ease: 'expo.out' })
+        .from('[data-hero="line"]', { yPercent: 112, opacity: 0, duration: 1.0, stagger: 0.12 }, '-=0.88')
+        .from('[data-hero="fade"]', { opacity: 0, y: 14, duration: 0.85 }, '-=0.7');
     }, root);
     return () => ctx.revert();
   }, [loaded, reduced]);
@@ -125,15 +120,16 @@ export function Hero() {
       ref={root}
       data-surface="dark"
       aria-labelledby="hero-title"
-      className="relative min-h-[100svh] overflow-hidden bg-ink text-bone outline-none lg:h-[100svh] lg:min-h-[640px]"
+      className="relative min-h-[100svh] overflow-hidden bg-transparent text-noir-ivory outline-none lg:h-[100svh] lg:min-h-[640px]"
     >
-      <CursorSpotlightGrid interactive={interactiveSpotlight} />
+      <ParallaxLayer layer="bg" bleed className="pointer-events-none absolute inset-0">
+        <CursorSpotlightGrid interactive={interactiveSpotlight} />
+      </ParallaxLayer>
 
-      {/* Dominant Interactive 3D Liquid-Chrome Sculpture */}
-      <motion.div
+      {/* Dominant Interactive 3D Liquid-Chrome Sculpture (zero canvas ancestor transforms) */}
+      <div
         className="absolute inset-0"
         style={{
-          scale: reduced ? 1 : sceneScale,
           maskImage:
             'linear-gradient(to bottom, transparent 0px, transparent 84px, black 170px, black 90%, transparent 100%)',
           WebkitMaskImage:
@@ -149,17 +145,16 @@ export function Hero() {
           className="h-full w-full"
           hint={false}
         />
-      </motion.div>
+      </div>
 
       {/* Subtle bottom-left scrim so letterforms read cleanly without masking the 3D scene */}
       <div
-        className="pointer-events-none absolute inset-0 z-[5] bg-[radial-gradient(ellipse_55%_45%_at_18%_78%,rgba(8,10,8,0.72)_0%,rgba(8,10,8,0.28)_55%,transparent_85%)]"
+        className="pointer-events-none absolute inset-0 z-[5] bg-[radial-gradient(ellipse_55%_45%_at_18%_78%,rgba(22,13,19,0.74)_0%,rgba(22,13,19,0.28)_55%,transparent_85%)]"
         aria-hidden
       />
 
       {/* Visual-First Minimal Hero Overlay */}
-      <motion.div
-        style={reduced ? undefined : { y: textY, opacity: fade }}
+      <div
         className="pointer-events-none relative z-10 flex min-h-[100svh] flex-col justify-end section-pad pb-32 pt-24 sm:pb-12 lg:h-full"
       >
         <div>
@@ -174,7 +169,7 @@ export function Hero() {
                 <span
                   key={i}
                   data-hero="char"
-                  className={`inline-block ${i === 2 ? 'text-acid' : 'text-bone'}`}
+                  className={`inline-block ${i === 2 ? 'text-noir-rose' : 'text-noir-ivory'}`}
                 >
                   {c}
                 </span>
@@ -183,11 +178,13 @@ export function Hero() {
           </h1>
 
           <div className="mt-5 flex flex-col items-start gap-5 sm:mt-6 sm:gap-6">
-            <p className="overflow-hidden font-mono text-[11px] uppercase tracking-[0.28em] text-bone/80 sm:text-xs">
-              <span data-hero="line" className="block">
-                AI / ML · SOFTWARE ENGINEERING
-              </span>
-            </p>
+            <SplitReveal
+              as="p"
+              text="AI / ML · SOFTWARE ENGINEERING"
+              manual
+              lineTag="line"
+              className="font-mono text-[11px] uppercase tracking-[0.28em] text-noir-ivory/80 sm:text-xs"
+            />
 
             <div data-hero="fade" className="pointer-events-auto">
               <Magnetic
@@ -205,7 +202,7 @@ export function Hero() {
             </div>
           </div>
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }

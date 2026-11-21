@@ -82,20 +82,20 @@ export function Cursor() {
 
   const ringClass = text
     ? onLight
-      ? 'h-16 w-16 border-paper-ink bg-paper-ink'
-      : 'h-16 w-16 border-acid bg-acid'
+      ? 'h-16 w-16 border-noir-text bg-noir-text'
+      : 'h-16 w-16 border-noir-rose bg-noir-rose'
     : big
     ? onLight
-      ? 'h-12 w-12 border-paper-ink/80'
-      : 'h-12 w-12 border-bone/70'
+      ? 'h-12 w-12 border-noir-text/80'
+      : 'h-12 w-12 border-noir-ivory/70'
     : onLight
-    ? 'h-8 w-8 border-paper-ink/45'
-    : 'h-8 w-8 border-bone/30';
+    ? 'h-8 w-8 border-noir-text/45'
+    : 'h-8 w-8 border-noir-ivory/35';
 
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-[200]">
       <div ref={dot} className="absolute left-0 top-0 opacity-0">
-        <div className={`-ml-[3px] -mt-[3px] h-[6px] w-[6px] ${onLight ? 'bg-paper-ink' : 'bg-acid'}`} />
+        <div className={`-ml-[3px] -mt-[3px] h-[6px] w-[6px] ${onLight ? 'bg-noir-text' : 'bg-noir-rose'}`} />
       </div>
       <div ref={ring} className="absolute left-0 top-0 opacity-0">
         <div
@@ -104,7 +104,7 @@ export function Cursor() {
           {text && (
             <span
               className={`px-1 text-center font-mono text-[9px] font-medium uppercase leading-tight tracking-wider ${
-                onLight ? 'text-acid' : 'text-ink'
+                onLight ? 'text-noir-rose' : 'text-noir-deep'
               }`}
             >
               {text}

@@ -91,7 +91,7 @@ export function CommandPalette() {
     <AnimatePresence>
       {paletteOpen && (
         <motion.div
-          className="fixed inset-0 z-[150] flex items-start justify-center bg-ink/70 px-4 pt-[14vh] backdrop-blur-sm"
+          className="fixed inset-0 z-[150] flex items-start justify-center bg-noir-deep/75 px-4 pt-[14vh] backdrop-blur-sm"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
           onMouseDown={(e) => e.target === e.currentTarget && setPaletteOpen(false)}
         >
@@ -103,24 +103,24 @@ export function CommandPalette() {
             onKeyDown={onKey}
             data-lenis-prevent
           >
-            <div className="flex items-center gap-3 border-b border-line px-4">
-              <Search size={15} className="text-muted" aria-hidden />
+            <div className="flex items-center gap-3 border-b border-noir-line px-4">
+              <Search size={15} className="text-noir-muted" aria-hidden />
               <input
                 ref={input}
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Type a command or search…"
-                className="h-14 flex-1 bg-transparent font-mono text-base text-bone placeholder:text-muted focus:outline-none sm:text-sm"
+                className="h-14 flex-1 bg-transparent font-mono text-base text-noir-ivory placeholder:text-noir-muted focus:outline-none sm:text-sm"
                 role="combobox"
                 aria-expanded="true"
                 aria-controls="cmd-list"
                 aria-activedescendant={filtered[sel] ? `cmd-${filtered[sel].id}` : undefined}
                 aria-label="Search commands"
               />
-              <kbd className="ub-label border border-line px-1.5 py-0.5">Esc</kbd>
+              <kbd className="ub-label border border-noir-line px-1.5 py-0.5">Esc</kbd>
             </div>
             <ul id="cmd-list" role="listbox" className="max-h-[50vh] overflow-y-auto py-2">
-              {filtered.length === 0 && <li className="px-4 py-6 text-center font-mono text-xs text-muted">No matching command. Try "terminal".</li>}
+              {filtered.length === 0 && <li className="px-4 py-6 text-center font-mono text-xs text-noir-muted">No matching command. Try "terminal".</li>}
               {filtered.map((a, i) => {
                 const header = a.group !== lastGroup ? (lastGroup = a.group) : null;
                 return (
@@ -132,9 +132,9 @@ export function CommandPalette() {
                       aria-selected={i === sel}
                       onMouseMove={() => setSel(i)}
                       onClick={a.run}
-                      className={`mx-2 flex cursor-pointer items-center gap-3 px-3 py-2.5 text-sm ${i === sel ? 'bg-acid text-ink' : 'text-bone/85'}`}
+                      className={`mx-2 flex cursor-pointer items-center gap-3 px-3 py-2.5 text-sm ${i === sel ? 'bg-noir-rose text-noir-deep' : 'text-noir-ivory/85'}`}
                     >
-                      <span className={i === sel ? 'text-ink' : 'text-muted'}>{a.icon}</span>
+                      <span className={i === sel ? 'text-noir-deep' : 'text-noir-muted'}>{a.icon}</span>
                       <span className="flex-1">{a.label}</span>
                       {i === sel ? <CornerDownLeft size={13} /> : <ArrowRight size={13} className="opacity-0" />}
                     </div>
@@ -142,7 +142,7 @@ export function CommandPalette() {
                 );
               })}
             </ul>
-            <div className="flex justify-between border-t border-line px-4 py-2.5">
+            <div className="flex justify-between border-t border-noir-line px-4 py-2.5">
               <span className="ub-label">↑↓ navigate · ↵ run</span>
               <span className="ub-label">ARJUN/CMD</span>
             </div>

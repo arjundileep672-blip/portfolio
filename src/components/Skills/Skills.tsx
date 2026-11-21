@@ -1,4 +1,5 @@
-import { lazy, useMemo, useState } from 'react';
+import { lazy, useEffect, useMemo, useState } from 'react';
+import { scheduleScrollRefresh } from '@/animations/scrollConfig';
 import { ContourBackdrop } from '@/components/editorial/ContourBackdrop';
 import { SimulationPlate } from '@/components/editorial/SimulationPlate';
 import { ParallaxLayer, SectionTag, SplitReveal } from '@/components/ui/Motion';
@@ -22,7 +23,7 @@ function NodeMap({
     if (!active) return [];
     const outgoing = new Set(active.related ?? []);
     return allSkills.filter(
-      (s) => s.id !== active.id && (outgoing.has(s.id) || (s.related ?? []).includes(active.id))
+      (s) => s.id !== active.id && (outgoing.has(s.id) || (s.related ?? []).includes(active.id)),
     );
   }, [active]);
 
@@ -32,10 +33,10 @@ function NodeMap({
     : undefined;
 
   return (
-    <div className="border border-line bg-ink">
+    <div className="border border-noir-line bg-noir-deep">
       {/* Live Inspector Bar */}
       <div
-        className="flex min-h-[76px] flex-col justify-between gap-3 border-b border-line bg-ink-2/90 px-4 py-4 sm:flex-row sm:items-center sm:px-6"
+        className="flex min-h-[76px] flex-col justify-between gap-3 border-b border-noir-line bg-noir-bg/90 px-4 py-4 sm:flex-row sm:items-center sm:px-6"
         aria-live="polite"
       >
         {active ? (
@@ -44,22 +45,22 @@ function NodeMap({
               <div className="flex flex-wrap items-center gap-2.5">
                 <span
                   className="inline-block h-2 w-2 shrink-0 rounded-full"
-                  style={{ backgroundColor: activeCategory?.color ?? '#C5FF55' }}
+                  style={{ backgroundColor: activeCategory?.color ?? '#D97796' }}
                   aria-hidden
                 />
-                <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
+                <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-noir-muted">
                   {activeCategory?.label}
                 </span>
-                <span className="font-display text-base font-semibold text-bone sm:text-lg">
+                <span className="font-display text-base font-semibold text-noir-ivory sm:text-lg">
                   {active.name}
                 </span>
               </div>
-              <p className="mt-1 text-sm text-bone/80">{active.description}</p>
+              <p className="mt-1 text-sm text-noir-ivory/80">{active.description}</p>
             </div>
 
             {connectedSkills.length > 0 && (
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="mr-1 font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+                <span className="mr-1 font-mono text-[10px] uppercase tracking-[0.16em] text-noir-muted">
                   Linked:
                 </span>
                 {connectedSkills.map((rel) => (
@@ -67,7 +68,7 @@ function NodeMap({
                     key={rel.id}
                     type="button"
                     onClick={() => onSelect(rel)}
-                    className="ub-btn !min-h-[32px] border-acid/40 !px-2.5 !py-1 !text-[10px] text-acid hover:border-acid"
+                    className="ub-btn !min-h-[32px] border-noir-rose/45 !px-2.5 !py-1 !text-[10px] text-noir-rose hover:border-noir-rose"
                   >
                     ↳ {rel.name}
                   </button>
@@ -77,10 +78,10 @@ function NodeMap({
           </>
         ) : (
           <div className="flex w-full items-center justify-between gap-4">
-            <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
+            <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-noir-muted">
               Hover, tap, or tab to any technology node to trace cluster links
             </span>
-            <span className="hidden font-mono text-[10px] uppercase tracking-[0.18em] text-acid sm:inline">
+            <span className="hidden font-mono text-[10px] uppercase tracking-[0.18em] text-noir-rose sm:inline">
               {allSkills.length} ACTIVE NODES
             </span>
           </div>
@@ -88,10 +89,10 @@ function NodeMap({
       </div>
 
       {/* Clustered Interactive Node Matrix */}
-      <div className="grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-px bg-noir-line sm:grid-cols-2 lg:grid-cols-3">
         {skillCategories.map((c) => (
-          <div key={c.id} className="bg-ink p-5 sm:p-6">
-            <div className="flex items-center justify-between border-b border-line/70 pb-3">
+          <div key={c.id} className="bg-noir-deep p-5 sm:p-6">
+            <div className="flex items-center justify-between border-b border-noir-line/70 pb-3">
               <h3
                 className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em]"
                 style={{ color: c.color }}
@@ -103,7 +104,7 @@ function NodeMap({
                 />
                 {c.label}
               </h3>
-              <span className="font-mono text-[11px] text-muted">
+              <span className="font-mono text-[11px] text-noir-muted">
                 {String(c.skills.length).padStart(2, '0')}
               </span>
             </div>
@@ -127,17 +128,17 @@ function NodeMap({
                     aria-pressed={isSelected}
                     className={`inline-flex min-h-[44px] items-center gap-2 border px-3 py-1.5 font-mono text-xs tracking-wide transition-all duration-200 sm:min-h-[38px] ${
                       isCurrent
-                        ? 'border-acid bg-acid font-semibold text-ink'
+                        ? 'border-noir-rose bg-noir-rose font-semibold text-noir-deep'
                         : isLinked
-                        ? 'border-acid/80 bg-acid/15 text-acid'
+                        ? 'border-noir-rose/80 bg-noir-rose/15 text-noir-rose'
                         : isDimmed
-                        ? 'border-line/70 bg-ink-2/40 text-bone/45 hover:text-bone'
-                        : 'border-line bg-ink-2 text-bone hover:border-bone/50'
+                        ? 'border-noir-line/70 bg-noir-bg/40 text-noir-ivory/45 hover:text-noir-ivory'
+                        : 'border-noir-line bg-noir-bg text-noir-ivory hover:border-noir-ivory/50'
                     }`}
                   >
                     <span
                       className="h-1.5 w-1.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: isCurrent ? '#080A08' : c.color }}
+                      style={{ backgroundColor: isCurrent ? '#100A0E' : c.color }}
                       aria-hidden
                     />
                     <span>{s.name}</span>
@@ -156,15 +157,28 @@ export function Skills() {
   const [selected, setSelected] = useState<Skill | null>(null);
   const [view, setView] = useState<'universe' | 'map'>('universe');
 
+  useEffect(() => {
+    scheduleScrollRefresh(80);
+  }, [view]);
+
   return (
     <section
       id="skills"
       data-surface="dark"
       aria-labelledby="skills-title"
-      className="relative overflow-hidden border-t border-line bg-ink py-20 text-bone outline-none sm:py-28"
+      className="relative overflow-hidden border-t border-noir-line bg-transparent py-20 text-noir-ivory outline-none sm:py-28"
     >
-      <ParallaxLayer distance={28} className="pointer-events-none absolute inset-0">
+      <ParallaxLayer layer="bg" bleed className="pointer-events-none absolute inset-0">
         <ContourBackdrop variant="dark" seed={3} density="sparse" className="opacity-50" />
+      </ParallaxLayer>
+
+      <ParallaxLayer
+        layer="fg"
+        className="pointer-events-none absolute right-[4vw] top-8 hidden select-none lg:block"
+      >
+        <span className="font-display text-[14rem] font-black leading-none tracking-tightest text-outline opacity-30">
+          02
+        </span>
       </ParallaxLayer>
 
       <div className="section-pad relative z-10">

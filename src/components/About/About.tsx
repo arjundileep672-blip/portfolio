@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
+import { scheduleScrollRefresh } from '@/animations/scrollConfig';
 import { ContourBackdrop } from '@/components/editorial/ContourBackdrop';
-import { ParallaxLayer, Reveal, SectionRule, SectionTag } from '@/components/ui/Motion';
+import { ParallaxLayer, SectionRule, SectionTag, SplitReveal } from '@/components/ui/Motion';
 
 const interests = [
   { k: 'Artificial Intelligence', note: 'Perception, reasoning & autonomous action.' },
@@ -24,20 +25,33 @@ export function About() {
   const [expanded, setExpanded] = useState(false);
   const [active, setActive] = useState(0);
 
+  useEffect(() => {
+    scheduleScrollRefresh(480);
+  }, [expanded]);
+
   return (
     <section
       id="about"
       data-surface="light"
       aria-labelledby="about-title"
-      className="relative overflow-hidden border-t border-paper-line bg-paper text-paper-ink section-pad py-24 outline-none sm:py-36 lg:py-44"
+      className="relative overflow-hidden border-y border-noir-ivoryLine bg-[var(--ivory-bg,#F1E8E7)] text-noir-text section-pad py-24 outline-none sm:py-36 lg:py-44"
     >
-      <ParallaxLayer distance={32} className="pointer-events-none absolute inset-0">
+      <ParallaxLayer layer="bg" bleed className="pointer-events-none absolute inset-0">
         <ContourBackdrop variant="light" seed={2} density="sparse" />
+      </ParallaxLayer>
+
+      <ParallaxLayer
+        layer="mid"
+        className="pointer-events-none absolute right-[18vw] top-20 hidden select-none lg:block"
+      >
+        <span className="font-mono text-[10px] uppercase tracking-[0.26em] text-noir-ivoryMuted/55">
+          SEC // 01·ABT — SYS.ARCH
+        </span>
       </ParallaxLayer>
 
       {/* Architectural negative-space monogram */}
       <ParallaxLayer
-        distance={24}
+        layer="fg"
         className="pointer-events-none absolute -bottom-8 right-[4vw] hidden select-none lg:block"
       >
         <div
@@ -51,16 +65,16 @@ export function About() {
       <div className="relative z-10 mx-auto max-w-6xl">
         <SectionTag index="01" label="About" surface="light" />
 
-        <Reveal className="mt-10 sm:mt-14">
-          <h2
-            id="about-title"
-            className="max-w-[20ch] font-display font-medium leading-[1.08] tracking-[-0.035em] text-paper-ink"
-            style={{ fontSize: 'clamp(1.75rem, 4.5vw, 3.9rem)' }}
-          >
-            <span className="bg-acid px-1.5 py-0.5 text-paper-ink">Arjun Dileep</span> — engineering
-            intelligent systems, deep learning research, and interactive software.
-          </h2>
-        </Reveal>
+        <SplitReveal
+          id="about-title"
+          as="h2"
+          segments={[
+            { text: 'Arjun Dileep', className: 'bg-noir-rose/25 px-1.5 py-0.5 text-noir-text' },
+            { text: ' — engineering intelligent systems, deep learning research, and interactive software.' },
+          ]}
+          className="mt-10 max-w-[20ch] font-display font-medium leading-[1.08] tracking-[-0.035em] text-noir-text sm:mt-14"
+          style={{ fontSize: 'clamp(1.75rem, 4.5vw, 3.9rem)' }}
+        />
 
         <SectionRule surface="light" className="my-10 sm:my-12" />
 
@@ -80,7 +94,7 @@ export function About() {
               aria-hidden
             />
           </button>
-          <span className="hidden font-mono text-[10px] uppercase tracking-[0.2em] text-paper-muted sm:inline">
+          <span className="hidden font-mono text-[10px] uppercase tracking-[0.2em] text-noir-ivoryMuted sm:inline">
             AI · SYSTEMS · WEBGL
           </span>
         </div>
@@ -96,20 +110,20 @@ export function About() {
               className="overflow-hidden"
             >
               <div className="pt-12">
-                <p className="max-w-2xl text-base leading-relaxed text-paper-ink/80 sm:text-lg">
+                <p className="max-w-2xl text-base leading-relaxed text-noir-text/80 sm:text-lg">
                   From reproducing foundational deep-learning papers to architecting multi-agent
                   geospatial pipelines, I focus on work where mathematics meets tangible software.
                 </p>
 
                 {/* Interactive domain index */}
-                <div className="mt-12 grid gap-8 border-t border-paper-line pt-10 md:grid-cols-12">
+                <div className="mt-12 grid gap-8 border-t border-noir-ivoryLine pt-10 md:grid-cols-12">
                   <div className="md:col-span-4">
                     <p className="ub-label">Domains</p>
                     <p
-                      className="mt-4 min-h-[3.5em] max-w-xs font-mono text-sm leading-relaxed text-paper-ink"
+                      className="mt-4 min-h-[3.5em] max-w-xs font-mono text-sm leading-relaxed text-noir-text"
                       aria-live="polite"
                     >
-                      <span className="mr-1.5 font-bold text-paper-accent" aria-hidden>
+                      <span className="mr-1.5 font-bold text-noir-roseDeep" aria-hidden>
                         →
                       </span>
                       {interests[active].note}
@@ -119,7 +133,7 @@ export function About() {
                     {interests.map((it, i) => {
                       const isActive = active === i;
                       return (
-                        <li key={it.k} className="border-b border-paper-line">
+                        <li key={it.k} className="border-b border-noir-ivoryLine">
                           <button
                             type="button"
                             onMouseEnter={() => setActive(i)}
@@ -132,8 +146,8 @@ export function About() {
                             <span
                               className={`font-display text-xl font-medium tracking-[-0.03em] transition-all duration-300 sm:text-3xl ${
                                 isActive
-                                  ? 'translate-x-2 text-paper-ink'
-                                  : 'text-paper-ink/35 group-hover:text-paper-ink/75'
+                                  ? 'translate-x-2 text-noir-text'
+                                  : 'text-noir-text/35 group-hover:text-noir-text/75'
                               }`}
                             >
                               {it.k}
@@ -141,8 +155,8 @@ export function About() {
                             <span
                               className={`font-mono text-[11px] transition-colors ${
                                 isActive
-                                  ? 'bg-paper-ink px-1.5 py-0.5 text-acid'
-                                  : 'text-paper-muted'
+                                  ? 'bg-noir-text px-1.5 py-0.5 text-noir-rose'
+                                  : 'text-noir-ivoryMuted'
                               }`}
                             >
                               0{i + 1}
@@ -155,16 +169,16 @@ export function About() {
                 </div>
 
                 {/* Principles ledger */}
-                <div className="mt-14 grid grid-cols-2 gap-px border border-paper-line bg-paper-line lg:grid-cols-4">
+                <div className="mt-14 grid grid-cols-2 gap-px border border-noir-ivoryLine bg-noir-ivoryLine lg:grid-cols-4">
                   {principles.map(([t, d], i) => (
-                    <div key={t} className="bg-paper p-5 sm:p-6">
-                      <p className="font-mono text-[11px] font-medium text-paper-accent">
+                    <div key={t} className="bg-[var(--ivory-bg,#F1E8E7)] p-5 sm:p-6">
+                      <p className="font-mono text-[11px] font-medium text-noir-roseDeep">
                         /{String(i + 1).padStart(2, '0')}
                       </p>
-                      <p className="mt-5 font-display text-lg font-medium text-paper-ink sm:text-xl">
+                      <p className="mt-5 font-display text-lg font-medium text-noir-text sm:text-xl">
                         {t}
                       </p>
-                      <p className="mt-1.5 text-sm text-paper-muted">{d}</p>
+                      <p className="mt-1.5 text-sm text-noir-ivoryMuted">{d}</p>
                     </div>
                   ))}
                 </div>

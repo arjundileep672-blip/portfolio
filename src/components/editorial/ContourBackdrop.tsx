@@ -110,9 +110,9 @@ export function ContourBackdrop({
     return { loops: generated, crosshairs: marks };
   }, [seed, density]);
 
-  const strokeBase = variant === 'light' ? 'rgba(10, 12, 10, 0.08)' : 'rgba(242, 242, 234, 0.065)';
-  const strokeAccent = variant === 'light' ? 'rgba(54, 83, 0, 0.26)' : 'rgba(197, 255, 85, 0.22)';
-  const labelFill = variant === 'light' ? 'rgba(10, 12, 10, 0.28)' : 'rgba(242, 242, 234, 0.22)';
+  const strokeBase = variant === 'light' ? 'rgba(36, 20, 29, 0.08)' : 'rgba(241, 232, 231, 0.06)';
+  const strokeAccent = variant === 'light' ? 'rgba(140, 48, 81, 0.24)' : 'rgba(217, 119, 150, 0.24)';
+  const labelFill = variant === 'light' ? 'rgba(36, 20, 29, 0.3)' : 'rgba(241, 232, 231, 0.22)';
 
   return (
     <div

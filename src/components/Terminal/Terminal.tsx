@@ -7,7 +7,11 @@ import { completions, execute, type Line } from './commands';
 interface Entry { id: number; cmd?: string; lines: Line[]; }
 
 const toneClass: Record<string, string> = {
-  out: 'text-bone/85', muted: 'text-muted', accent: 'text-acid', error: 'text-[#FF6B6B]', cmd: 'text-bone',
+  out: 'text-noir-ivory/85',
+  muted: 'text-noir-muted',
+  accent: 'text-noir-rose',
+  error: 'text-[#FF6B8A]',
+  cmd: 'text-noir-ivory',
 };
 
 const WELCOME: Line[] = [
@@ -34,7 +38,7 @@ function TypedLines({ lines, animate, onDone }: { lines: Line[]; animate: boolea
               href={l.href}
               target={l.href.startsWith('mailto:') ? undefined : '_blank'}
               rel="noopener noreferrer"
-              className="underline decoration-line underline-offset-4 hover:text-acid hover:decoration-acid"
+              className="underline decoration-noir-line underline-offset-4 hover:text-noir-rose hover:decoration-noir-rose"
             >
               {l.text}
             </a>
@@ -102,7 +106,7 @@ export function Terminal() {
       id="terminal"
       data-surface="dark"
       aria-labelledby="terminal-title"
-      className="relative border-t border-line bg-ink section-pad py-20 text-bone outline-none sm:py-28"
+      className="relative border-t border-noir-line bg-transparent section-pad py-20 text-noir-ivory outline-none sm:py-28"
     >
       <SectionTag index="07" label="Console" annotation="ARJUN-SH // TTY1" />
 
@@ -127,14 +131,14 @@ export function Terminal() {
       </div>
 
       <div
-        className="mt-6 overflow-hidden border border-line bg-[#060806]"
+        className="mt-6 overflow-hidden border border-noir-line bg-noir-deep"
         onClick={() => input.current?.focus({ preventScroll: true })}
       >
-        <div className="flex items-center justify-between border-b border-line bg-ink-2/90 px-4 py-2">
+        <div className="flex items-center justify-between border-b border-noir-line bg-noir-bg/90 px-4 py-2">
           <div className="flex items-center gap-1.5" aria-hidden>
-            <span className="h-2 w-2 bg-line" />
-            <span className="h-2 w-2 bg-line" />
-            <span className="h-2 w-2 bg-acid" />
+            <span className="h-2 w-2 bg-noir-line" />
+            <span className="h-2 w-2 bg-noir-line" />
+            <span className="h-2 w-2 bg-noir-rose" />
           </div>
           <span className="ub-label">ARJUN / CONSOLE</span>
           <span className="ub-label hidden sm:inline">tty1</span>
@@ -151,9 +155,9 @@ export function Terminal() {
             <div key={en.id} className="mb-2">
               {en.cmd !== undefined && (
                 <div>
-                  <span className="text-acid">arjun@system</span>
-                  <span className="text-muted">:~$</span>{' '}
-                  <span className="text-bone">{en.cmd}</span>
+                  <span className="text-noir-rose">arjun@system</span>
+                  <span className="text-noir-muted">:~$</span>{' '}
+                  <span className="text-noir-ivory">{en.cmd}</span>
                 </div>
               )}
               <TypedLines
@@ -165,8 +169,8 @@ export function Terminal() {
           ))}
           <div className="flex items-center">
             <label htmlFor="terminal-input" className="shrink-0">
-              <span className="text-acid">arjun@system</span>
-              <span className="text-muted">:~$</span>&nbsp;
+              <span className="text-noir-rose">arjun@system</span>
+              <span className="text-noir-muted">:~$</span>&nbsp;
             </label>
             <div className="relative flex-1">
               <input
@@ -179,12 +183,12 @@ export function Terminal() {
                 autoCapitalize="off"
                 spellCheck={false}
                 aria-label="Terminal command input"
-                className="peer w-full bg-transparent text-base text-bone caret-transparent outline-none disabled:opacity-100 sm:text-[13px]"
+                className="peer w-full bg-transparent text-base text-noir-ivory caret-transparent outline-none disabled:opacity-100 sm:text-[13px]"
                 style={{ cursor: 'text' }}
               />
               <span aria-hidden className="pointer-events-none absolute top-0 whitespace-pre text-transparent">
                 {value}
-                <span className="ml-px inline-block h-[1.1em] w-[0.6em] translate-y-[0.2em] animate-blink bg-acid" />
+                <span className="ml-px inline-block h-[1.1em] w-[0.6em] translate-y-[0.2em] animate-blink bg-noir-rose" />
               </span>
             </div>
           </div>

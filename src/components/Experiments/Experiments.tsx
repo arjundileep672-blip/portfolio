@@ -15,10 +15,19 @@ export function Experiments() {
       id="experiments"
       data-surface="dark"
       aria-labelledby="experiments-title"
-      className="relative overflow-hidden border-t border-line bg-ink py-20 text-bone outline-none sm:py-28"
+      className="relative overflow-hidden border-t border-noir-line bg-transparent py-20 text-noir-ivory outline-none sm:py-28"
     >
-      <ParallaxLayer distance={28} className="pointer-events-none absolute inset-0">
+      <ParallaxLayer layer="bg" bleed className="pointer-events-none absolute inset-0">
         <ContourBackdrop variant="dark" seed={6} density="sparse" className="opacity-50" />
+      </ParallaxLayer>
+
+      <ParallaxLayer
+        layer="fg"
+        className="pointer-events-none absolute left-[46%] top-10 hidden select-none lg:block"
+      >
+        <span className="font-display text-[13rem] font-black leading-none tracking-tightest text-outline opacity-30">
+          05
+        </span>
       </ParallaxLayer>
 
       <div className="section-pad relative z-10">

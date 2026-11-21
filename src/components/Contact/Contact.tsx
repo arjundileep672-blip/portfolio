@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Check, Copy, Github, Linkedin, Mail } from 'lucide-react';
 import { ContourBackdrop } from '@/components/editorial/ContourBackdrop';
-import { Magnetic, ParallaxLayer, Reveal, SectionTag } from '@/components/ui/Motion';
+import { Magnetic, ParallaxLayer, SectionTag, SplitReveal } from '@/components/ui/Motion';
 import { site, socialHref } from '@/data/site';
 import { useUnbound } from '@/context/UnboundContext';
 import { useFinePointer, usePrefersReducedMotion } from '@/hooks/useDevice';
@@ -86,10 +86,19 @@ export function Contact() {
           '--cy': '48%',
         } as React.CSSProperties
       }
-      className="relative flex min-h-[82svh] flex-col justify-between overflow-hidden border-t border-line bg-ink section-pad py-24 text-bone outline-none sm:py-32 lg:py-36"
+      className="relative flex min-h-[82svh] flex-col justify-between overflow-hidden border-t border-noir-line bg-transparent section-pad py-24 text-noir-ivory outline-none sm:py-32 lg:py-36"
     >
-      <ParallaxLayer distance={32} className="pointer-events-none absolute inset-0">
+      <ParallaxLayer layer="bg" bleed className="pointer-events-none absolute inset-0">
         <ContourBackdrop variant="dark" seed={8} density="sparse" className="opacity-65" />
+      </ParallaxLayer>
+
+      <ParallaxLayer
+        layer="mid"
+        className="pointer-events-none absolute right-[4vw] top-24 hidden select-none lg:block"
+      >
+        <span className="font-display text-[13rem] font-black leading-none tracking-tightest text-outline opacity-30">
+          08
+        </span>
       </ParallaxLayer>
 
       {interactive && (
@@ -98,7 +107,7 @@ export function Contact() {
           className="pointer-events-none absolute inset-0 transition-opacity duration-500"
           style={{
             background:
-              'radial-gradient(460px circle at var(--cx) var(--cy), rgba(197, 255, 85, 0.085) 0%, rgba(197, 255, 85, 0.02) 45%, transparent 72%)',
+              'radial-gradient(460px circle at var(--cx) var(--cy), rgba(217, 119, 150, 0.11) 0%, rgba(217, 119, 150, 0.025) 45%, transparent 72%)',
           }}
         />
       )}
@@ -106,53 +115,37 @@ export function Contact() {
       <div className="relative z-10 flex flex-1 flex-col justify-between gap-16">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <SectionTag index="08" label="Contact" />
-          <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-            <span className="h-1.5 w-1.5 animate-pulseDot rounded-full bg-acid" aria-hidden />
+          <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-noir-muted">
+            <span className="h-1.5 w-1.5 animate-pulseDot rounded-full bg-noir-rose" aria-hidden />
             {site.status}
           </span>
         </div>
 
         {/* Monumental Interactive Display Typography */}
-        <Reveal>
-          <h2
-            id="contact-title"
-            aria-label="LET'S BUILD."
-            className="select-none font-display font-black uppercase leading-[0.84] tracking-tightest"
-            style={{ fontSize: 'clamp(2.85rem, 15.2vw, 16.5rem)' }}
-          >
-            <span className="block" aria-hidden>
-              {"LET'S".split('').map((ch, idx) => (
-                <span
-                  key={idx}
-                  className={`inline-block ${
-                    interactive
-                      ? 'transition-transform duration-300 ease-out hover:-translate-y-2 hover:text-acid'
-                      : ''
-                  }`}
-                >
-                  {ch}
-                </span>
-              ))}
-            </span>
-            <span className="block" aria-hidden>
-              {'BUILD.'.split('').map((ch, idx) => (
-                <span
-                  key={idx}
-                  className={`inline-block ${ch === '.' ? 'text-acid' : 'text-bone'} ${
-                    interactive
-                      ? 'transition-transform duration-300 ease-out hover:-translate-y-2 hover:text-acid'
-                      : ''
-                  }`}
-                >
-                  {ch}
-                </span>
-              ))}
-            </span>
-          </h2>
-        </Reveal>
+        <SplitReveal
+          id="contact-title"
+          as="h2"
+          lines={["LET'S", 'BUILD.']}
+          className="select-none font-display font-black uppercase leading-[0.84] tracking-tightest"
+          style={{ fontSize: 'clamp(2.85rem, 15.2vw, 16.5rem)' }}
+          renderLine={(line) =>
+            line.split('').map((ch, idx) => (
+              <span
+                key={idx}
+                className={`inline-block ${ch === '.' ? 'text-noir-rose' : 'text-noir-ivory'} ${
+                  interactive
+                    ? 'transition-transform duration-300 ease-out hover:-translate-y-2 hover:text-noir-rose'
+                    : ''
+                }`}
+              >
+                {ch}
+              </span>
+            ))
+          }
+        />
 
         {/* Essential Architectural Contact Links Only */}
-        <div className="flex flex-col justify-between gap-6 border-t border-line pt-8 md:flex-row md:items-center">
+        <div className="flex flex-col justify-between gap-6 border-t border-noir-line pt-8 md:flex-row md:items-center">
           <div className="flex flex-wrap items-center gap-3">
             {emailHref && (
               <>
@@ -177,7 +170,7 @@ export function Contact() {
                   data-cursor="Copy"
                 >
                   {copied ? (
-                    <Check size={14} className="text-acid" aria-hidden />
+                    <Check size={14} className="text-noir-rose" aria-hidden />
                   ) : (
                     <Copy size={14} aria-hidden />
                   )}
@@ -197,11 +190,11 @@ export function Contact() {
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="link-underline group inline-flex min-h-[44px] items-center gap-2.5 font-mono text-xs uppercase tracking-[0.18em] text-bone hover:text-acid"
+                    className="link-underline group inline-flex min-h-[44px] items-center gap-2.5 font-mono text-xs uppercase tracking-[0.18em] text-noir-ivory hover:text-noir-rose"
                     data-cursor="Open"
                     aria-label={`${s.label} (opens in new tab)`}
                   >
-                    <Icon size={16} className="text-acid" aria-hidden />
+                    <Icon size={16} className="text-noir-rose" aria-hidden />
                     <span>{s.label}</span>
                     <ArrowUpRight
                       size={14}

@@ -4,6 +4,7 @@ export default {
   theme: {
     extend: {
       colors: {
+        /* Preserved darkroom tokens used by untouched src/scenes/** WebGL simulations */
         ink: { DEFAULT: '#080A08', 2: '#111411', 3: '#181C17' },
         bone: '#F2F2EA',
         acid: { DEFAULT: '#C5FF55', dim: '#8FBF3A' },
@@ -16,6 +17,25 @@ export default {
           muted: '#565C52',
           line: '#C8C8BD',
           accent: '#365300',
+        },
+        /* Burgundy Noir + Warm Ivory editorial exhibition palette */
+        noir: {
+          bg: '#160D13',
+          plum: '#1B0F17',
+          wine: '#321B28',
+          burgundy: '#1E1019',
+          deep: '#100A0E',
+          ivory: '#F1E8E7',
+          ivory2: '#E6D9D8',
+          rose: '#D97796',
+          roseDim: '#B85D7A',
+          roseDeep: '#8C3051',
+          text: '#24141D',
+          muted: '#B69DA9',
+          ivoryMuted: '#634857',
+          line: '#422836',
+          wineLine: '#553245',
+          ivoryLine: '#D1BEC5',
         },
       },
       fontFamily: {

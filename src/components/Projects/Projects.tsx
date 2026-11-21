@@ -1,6 +1,7 @@
-import { lazy, useState } from 'react';
+import { lazy, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowDown, ArrowUpRight, ChevronDown, Lock } from 'lucide-react';
+import { scheduleScrollRefresh } from '@/animations/scrollConfig';
 import { ContourBackdrop } from '@/components/editorial/ContourBackdrop';
 import { SimulationPlate } from '@/components/editorial/SimulationPlate';
 import { Magnetic, ParallaxLayer, SectionTag, SplitReveal } from '@/components/ui/Motion';
@@ -23,15 +24,15 @@ export function StatusPill({ status }: { status: ProjectStatus }) {
     <span
       className={`inline-flex items-center gap-2 border px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider ${
         status === 'live'
-          ? 'border-acid/60 text-acid'
+          ? 'border-noir-rose/70 text-noir-rose'
           : status === 'in-progress'
-          ? 'border-acid/50 text-acid'
-          : 'border-line text-bone/70'
+          ? 'border-noir-rose/55 text-noir-rose'
+          : 'border-noir-line text-noir-ivory/70'
       }`}
     >
       <span
         className={`h-1.5 w-1.5 rounded-full ${
-          status === 'live' || status === 'in-progress' ? 'animate-pulseDot bg-acid' : 'bg-muted'
+          status === 'live' || status === 'in-progress' ? 'animate-pulseDot bg-noir-rose' : 'bg-noir-muted'
         }`}
         aria-hidden
       />
@@ -44,6 +45,10 @@ function FeaturedProject({ p }: { p: Project }) {
   const { scrollTo } = useUnbound();
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [inspectedItem, setInspectedItem] = useState<SatelliteLabInspectItem | null>(null);
+
+  useEffect(() => {
+    scheduleScrollRefresh(480);
+  }, [detailsOpen]);
 
   const oneLiner =
     p.id === 'satquery-ai'
@@ -63,33 +68,33 @@ function FeaturedProject({ p }: { p: Project }) {
               {p.index}
             </span>
             <div className="flex flex-wrap items-center gap-2.5 pt-1 sm:gap-3">
-              <span className="font-mono text-xs uppercase tracking-[0.18em] text-acid">
+              <span className="font-mono text-xs uppercase tracking-[0.18em] text-noir-rose">
                 P/{p.index}
               </span>
               <StatusPill status={p.status} />
               {p.context && (
-                <span className="border border-line bg-ink-2 px-2.5 py-1 font-mono text-[10px] uppercase tracking-widest text-bone/85">
+                <span className="border border-noir-wineLine bg-noir-deep/75 px-2.5 py-1 font-mono text-[10px] uppercase tracking-widest text-noir-ivory/90">
                   {p.context}
                 </span>
               )}
             </div>
           </div>
 
-          <h3
+          <SplitReveal
             id={`p-${p.id}`}
+            as="h3"
+            text={p.title}
             className="mt-5 font-display font-black uppercase leading-[0.86] tracking-tightest"
             style={{ fontSize: 'clamp(2.1rem, 6.2vw, 6.4rem)' }}
-          >
-            {p.title}
-          </h3>
+          />
         </div>
 
-        <div className="flex flex-col gap-5 border-line/60 lg:col-span-5 lg:border-l lg:pl-8">
-          <p className="text-base leading-snug text-bone/90 sm:text-lg">{oneLiner}</p>
+        <div className="flex flex-col gap-5 border-noir-wineLine/80 lg:col-span-5 lg:border-l lg:pl-8">
+          <p className="text-base leading-snug text-noir-ivory/90 sm:text-lg">{oneLiner}</p>
 
           <ul className="flex flex-wrap gap-1.5" aria-label="Core stack">
             {p.stack.slice(0, 6).map((t) => (
-              <li key={t} className="chip !text-[10px]">
+              <li key={t} className="chip !border-noir-wineLine !bg-noir-deep/60 !text-[10px]">
                 {t}
               </li>
             ))}
@@ -122,7 +127,7 @@ function FeaturedProject({ p }: { p: Project }) {
               <span>Technical Dossier</span>
               <ChevronDown
                 size={15}
-                className={`transition-transform duration-300 ${detailsOpen ? 'rotate-180 text-acid' : ''}`}
+                className={`transition-transform duration-300 ${detailsOpen ? 'rotate-180 text-noir-rose' : ''}`}
                 aria-hidden
               />
             </button>
@@ -165,39 +170,41 @@ function FeaturedProject({ p }: { p: Project }) {
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={{ duration: 0.45, ease: [0.2, 0.7, 0.2, 1] }}
-              className="overflow-hidden border-y border-line"
+              className="overflow-hidden border-y border-noir-wineLine"
             >
-              <div className="grid gap-px bg-line md:grid-cols-2">
-                <div className="bg-ink p-6 sm:p-8">
-                  <p className="ub-label text-acid">00 // Overview</p>
-                  <p className="mt-3 text-[15px] leading-relaxed text-bone/85">{p.description}</p>
+              <div className="grid gap-px bg-noir-wineLine md:grid-cols-2">
+                <div className="bg-noir-deep/90 p-6 sm:p-8">
+                  <p className="ub-label text-noir-rose">00 // Overview</p>
+                  <p className="mt-3 text-[15px] leading-relaxed text-noir-ivory/85">
+                    {p.description}
+                  </p>
                 </div>
-                <div className="flex flex-col justify-between gap-4 bg-ink p-6 sm:p-8">
+                <div className="flex flex-col justify-between gap-4 bg-noir-deep/90 p-6 sm:p-8">
                   <div>
-                    <p className="ub-label text-acid">01 // Problem Statement</p>
-                    <p className="mt-3 text-[14.5px] leading-relaxed text-bone/80">
+                    <p className="ub-label text-noir-rose">01 // Problem Statement</p>
+                    <p className="mt-3 text-[14.5px] leading-relaxed text-noir-ivory/80">
                       {p.problemStatement}
                     </p>
                   </div>
                 </div>
               </div>
 
-              <div className="grid gap-px border-t border-line bg-line md:grid-cols-2">
+              <div className="grid gap-px border-t border-noir-wineLine bg-noir-wineLine md:grid-cols-2">
                 {p.proposedSolution && (
-                  <div className="bg-ink p-6 sm:p-8">
-                    <p className="ub-label text-acid">02 // Proposed Solution</p>
-                    <p className="mt-3 text-[14.5px] leading-relaxed text-bone/80">
+                  <div className="bg-noir-deep/90 p-6 sm:p-8">
+                    <p className="ub-label text-noir-rose">02 // Proposed Solution</p>
+                    <p className="mt-3 text-[14.5px] leading-relaxed text-noir-ivory/80">
                       {p.proposedSolution}
                     </p>
 
                     <p className="ub-label mt-8">03 // Core Capabilities</p>
-                    <ol className="mt-3 divide-y divide-line/60">
+                    <ol className="mt-3 divide-y divide-noir-line/70">
                       {p.features.map((f, i) => (
                         <li
                           key={f}
-                          className="flex gap-3.5 py-2 text-[14px] leading-snug text-bone/85"
+                          className="flex gap-3.5 py-2 text-[14px] leading-snug text-noir-ivory/85"
                         >
-                          <span className="font-mono text-xs text-acid">
+                          <span className="font-mono text-xs text-noir-rose">
                             {String(i + 1).padStart(2, '0')}
                           </span>
                           <span>{f}</span>
@@ -207,19 +214,19 @@ function FeaturedProject({ p }: { p: Project }) {
                   </div>
                 )}
 
-                <div className="flex flex-col justify-between gap-6 bg-ink p-6 sm:p-8">
+                <div className="flex flex-col justify-between gap-6 bg-noir-deep/90 p-6 sm:p-8">
                   {p.architecturePipeline && (
                     <div>
                       <p className="ub-label">04 // Multi-Agent Processing Pipeline</p>
                       <div className="mt-4 flex flex-wrap items-center gap-1.5">
                         {p.architecturePipeline.map((stage, idx) => (
                           <span key={stage} className="inline-flex items-center gap-1.5">
-                            <span className="border border-line bg-ink-2 px-2.5 py-1 font-mono text-[11px] text-bone">
-                              <span className="mr-1 text-acid">{idx + 1}.</span>
+                            <span className="border border-noir-line bg-noir-bg px-2.5 py-1 font-mono text-[11px] text-noir-ivory">
+                              <span className="mr-1 text-noir-rose">{idx + 1}.</span>
                               {stage}
                             </span>
                             {idx < p.architecturePipeline!.length - 1 && (
-                              <span className="font-mono text-xs text-acid" aria-hidden>
+                              <span className="font-mono text-xs text-noir-rose" aria-hidden>
                                 →
                               </span>
                             )}
@@ -240,7 +247,7 @@ function FeaturedProject({ p }: { p: Project }) {
                     </ul>
                   </div>
 
-                  <div className="flex flex-wrap gap-3 border-t border-line/70 pt-4 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
+                  <div className="flex flex-wrap gap-3 border-t border-noir-line/70 pt-4 font-mono text-[11px] uppercase tracking-[0.14em] text-noir-muted">
                     {!p.links.demo.href && (
                       <span className="inline-flex items-center gap-1.5">
                         <Lock size={12} aria-hidden /> Live deployment · in development
@@ -315,10 +322,28 @@ export function Projects() {
       id="projects"
       data-surface="dark"
       aria-labelledby="projects-title"
-      className="relative overflow-hidden border-t border-line bg-ink py-20 text-bone outline-none sm:py-28"
+      className="relative overflow-hidden border-t border-noir-wineLine/80 bg-transparent py-20 text-noir-ivory outline-none sm:py-28"
     >
-      <ParallaxLayer distance={28} className="pointer-events-none absolute inset-0">
+      <ParallaxLayer layer="bg" bleed className="pointer-events-none absolute inset-0">
         <ContourBackdrop variant="dark" seed={4} density="sparse" className="opacity-45" />
+      </ParallaxLayer>
+
+      <ParallaxLayer
+        layer="mid"
+        className="pointer-events-none absolute right-[19vw] top-24 hidden select-none lg:block"
+      >
+        <span className="font-mono text-[10px] uppercase tracking-[0.26em] text-noir-muted/45">
+          SYS // SATQUERY·OBS — 01
+        </span>
+      </ParallaxLayer>
+
+      <ParallaxLayer
+        layer="fg"
+        className="pointer-events-none absolute right-[4vw] top-8 hidden select-none lg:block"
+      >
+        <span className="font-display text-[15rem] font-black leading-none tracking-tightest text-outline opacity-25">
+          01
+        </span>
       </ParallaxLayer>
 
       <div className="section-pad relative z-10">
@@ -334,26 +359,26 @@ export function Projects() {
 
       {/* Asymmetric Exhibition Index linking to remaining live simulations */}
       <div className="section-pad relative z-10 mt-16">
-        <ul className="divide-y divide-line border-y border-line">
+        <ul className="divide-y divide-noir-wineLine/80 border-y border-noir-wineLine/80">
           {showcaseIndex.map((item) => (
             <li key={item.index}>
               <button
                 type="button"
                 onClick={() => scrollTo(item.target)}
-                className="group flex w-full flex-col justify-between gap-3 py-6 text-left transition-colors hover:bg-ink-2/60 sm:flex-row sm:items-center sm:px-3"
+                className="group flex w-full flex-col justify-between gap-3 py-6 text-left transition-colors hover:bg-noir-deep/45 sm:flex-row sm:items-center sm:px-3"
                 data-cursor="Explore"
               >
                 <div className="flex flex-wrap items-baseline gap-4 sm:gap-8">
-                  <span className="font-mono text-xs text-acid">{item.index}</span>
-                  <span className="font-display text-2xl font-bold tracking-[-0.03em] text-bone transition-colors group-hover:text-acid sm:text-4xl">
+                  <span className="font-mono text-xs text-noir-rose">{item.index}</span>
+                  <span className="font-display text-2xl font-bold tracking-[-0.03em] text-noir-ivory transition-colors group-hover:text-noir-rose sm:text-4xl">
                     {item.title}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-6 sm:justify-end">
-                  <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-noir-muted">
                     {item.meta}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.14em] text-acid">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.14em] text-noir-rose">
                     Explore
                     <ArrowUpRight
                       size={14}
@@ -372,15 +397,15 @@ export function Projects() {
               className="flex flex-col justify-between gap-3 py-6 sm:flex-row sm:items-center sm:px-3"
             >
               <div className="flex flex-wrap items-baseline gap-4 sm:gap-8">
-                <span className="font-mono text-xs text-acid">
+                <span className="font-mono text-xs text-noir-rose">
                   {String(idx + 4).padStart(2, '0')}
                 </span>
-                <span className="font-display text-2xl font-bold tracking-[-0.03em] text-bone sm:text-3xl">
+                <span className="font-display text-2xl font-bold tracking-[-0.03em] text-noir-ivory sm:text-3xl">
                   {p.title}
                 </span>
               </div>
               <div className="flex items-center gap-4">
-                <span className="text-sm text-muted">{p.summary}</span>
+                <span className="text-sm text-noir-muted">{p.summary}</span>
                 <StatusPill status={p.status} />
               </div>
             </li>

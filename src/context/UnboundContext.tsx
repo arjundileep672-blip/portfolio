@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Lenis from 'lenis';
 import { usePrefersReducedMotion } from '@/hooks/useDevice';
+import { connectLenisToScrollTrigger, scheduleScrollRefresh } from '@/animations/scrollConfig';
 
 interface UnboundState {
   /** Smoothly scroll to a section id (or 'top'). */
@@ -33,15 +34,10 @@ export function UnboundProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (reduced) return;
     const l = new Lenis({ duration: 1.15, smoothWheel: true, prevent: (node) => !!node.closest?.('[data-lenis-prevent]') });
-    let raf = 0;
-    const loop = (t: number) => {
-      l.raf(t);
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
+    const disconnect = connectLenisToScrollTrigger(l);
     setLenis(l);
     return () => {
-      cancelAnimationFrame(raf);
+      disconnect();
       l.destroy();
       setLenis(null);
     };
@@ -52,6 +48,7 @@ export function UnboundProvider({ children }: { children: ReactNode }) {
     const lock = !loaded || paletteOpen;
     if (lenis) (lock ? lenis.stop() : lenis.start());
     document.documentElement.style.overflow = lock ? 'hidden' : '';
+    if (!lock) scheduleScrollRefresh(140);
   }, [loaded, paletteOpen, lenis]);
 
   const scrollTo = useCallback(
@@ -79,7 +76,7 @@ export function UnboundProvider({ children }: { children: ReactNode }) {
   const unleash = useCallback(() => {
     setSecret((n) => n + 1);
     toast('ARJUN // UNLEASHED — limits removed.');
-    console.log('%cARJUN // UNLEASHED', 'color:#C5FF55;font:700 14px monospace');
+    console.log('%cARJUN // UNLEASHED', 'color:#D97796;font:700 14px monospace');
   }, [toast]);
 
   const value = useMemo(

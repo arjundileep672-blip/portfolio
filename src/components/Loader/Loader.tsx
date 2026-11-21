@@ -35,7 +35,7 @@ function Particles({ reduced }: { reduced: boolean }) {
           p.y -= p.v;
           if (p.y < 0) p.y = 1;
         }
-        ctx.fillStyle = `rgba(197,255,85,${0.15 + p.a * 0.45})`;
+        ctx.fillStyle = `rgba(217,119,150,${0.15 + p.a * 0.45})`;
         ctx.fillRect(p.x * c.width, p.y * c.height, p.r * dpr, p.r * dpr);
       }
     };
@@ -89,7 +89,7 @@ export function Loader() {
       {!loaded && (
         <motion.div
           key="loader"
-          className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-ink ${
+          className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-noir-bg ${
             loaded ? 'pointer-events-none' : ''
           }`}
           exit={reduced ? { opacity: 0 } : { clipPath: 'inset(0 0 100% 0)' }}
@@ -103,7 +103,7 @@ export function Loader() {
             {LETTERS.map((l, i) => (
               <motion.span
                 key={i}
-                className={i === 2 ? 'text-acid' : 'text-bone'}
+                className={i === 2 ? 'text-noir-rose' : 'text-noir-ivory'}
                 initial={reduced ? false : { y: '105%' }}
                 animate={{ y: '0%' }}
                 transition={{ delay: 0.05 * i, duration: 0.8, ease: [0.2, 0.7, 0.2, 1] }}
@@ -113,10 +113,10 @@ export function Loader() {
             ))}
           </div>
           <div className="relative mt-8 flex w-[min(320px,70vw)] items-center gap-4">
-            <div className="h-px flex-1 bg-line">
-              <motion.div className="h-px bg-acid" animate={{ width: `${progress}%` }} transition={{ duration: 0.35 }} />
+            <div className="h-px flex-1 bg-noir-line">
+              <motion.div className="h-px bg-noir-rose" animate={{ width: `${progress}%` }} transition={{ duration: 0.35 }} />
             </div>
-            <span className="w-10 text-right font-mono text-[11px] tabular-nums text-muted">{String(progress).padStart(3, '0')}</span>
+            <span className="w-10 text-right font-mono text-[11px] tabular-nums text-noir-muted">{String(progress).padStart(3, '0')}</span>
           </div>
         </motion.div>
       )}

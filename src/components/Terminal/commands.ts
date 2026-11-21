@@ -97,7 +97,7 @@ export const commands: Record<string, CommandDef> = {
       const info = [
         ['', 'arjun@system'],
         ['', '-------------'],
-        ['OS', 'ARJUN v1.0 (web)'],
+        ['Env', 'ARJUN v1.0 (web)'],
         ['Host', site.creator],
         ['Role', 'AI/ML · Software Engineering'],
         ['Shell', 'arjun-sh'],

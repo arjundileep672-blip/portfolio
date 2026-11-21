@@ -11,8 +11,8 @@ const toneClass: Record<string, string> = {
 };
 
 const WELCOME: Line[] = [
-  { text: 'ARJUN / SYSTEM TERMINAL — v1.0', tone: 'accent' },
-  { text: 'Type `help` to list commands. Try `whoami` or `neofetch`.', tone: 'muted' },
+  { text: 'ARJUN / CONSOLE — v1.0', tone: 'accent' },
+  { text: 'Type `help` or select a quick command.', tone: 'muted' },
 ];
 
 /** Prints lines one by one for a typing feel. */
@@ -102,98 +102,90 @@ export function Terminal() {
       id="terminal"
       data-surface="dark"
       aria-labelledby="terminal-title"
-      className="relative border-t border-line bg-ink text-bone section-pad py-24 outline-none sm:py-32"
+      className="relative border-t border-line bg-ink section-pad py-20 text-bone outline-none sm:py-28"
     >
       <SectionTag index="07" label="Console" annotation="ARJUN-SH // TTY1" />
 
-      <div className="mt-10 grid gap-12 lg:grid-cols-12">
-        <div className="flex flex-col justify-between lg:col-span-4">
-          <div>
-            <SplitReveal id="terminal-title" text="Direct interface." className="display-md max-w-[12ch]" />
-            <p className="mt-5 max-w-xs text-[14px] leading-relaxed text-bone/65">
-              Interactive shell with live command execution, tab completion, and history.
-            </p>
-          </div>
-          <div className="mt-8">
-            <p className="ub-label mb-3">Quick dispatch</p>
-            <div className="flex flex-wrap gap-2" aria-label="Quick commands">
-              {quick.map((q) => (
-                <button
-                  key={q}
-                  type="button"
-                  className="ub-btn"
-                  onClick={() => { run(q); input.current?.focus({ preventScroll: true }); }}
-                >
-                  {q}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
+      <div className="mt-8 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <SplitReveal id="terminal-title" text="Direct shell." className="display-md" />
 
-        <div className="lg:col-span-8">
-          <div
-            className="overflow-hidden border border-line bg-[#060806]"
-            onClick={() => input.current?.focus({ preventScroll: true })}
-          >
-            <div className="flex items-center justify-between border-b border-line bg-ink-2/90 px-4 py-2.5">
-              <div className="flex items-center gap-1.5" aria-hidden>
-                <span className="h-2 w-2 bg-line" />
-                <span className="h-2 w-2 bg-line" />
-                <span className="h-2 w-2 bg-acid" />
-              </div>
-              <span className="ub-label">ARJUN / SYSTEM TERMINAL</span>
-              <span className="ub-label hidden sm:inline">tty1</span>
-            </div>
-            <div
-              ref={scroller}
-              data-lenis-prevent
-              className="h-[420px] overflow-y-auto px-4 py-4 font-mono text-[12.5px] leading-[1.7] sm:h-[480px] sm:px-5 sm:text-[13px]"
-              role="log"
-              aria-live="polite"
-              aria-label="Terminal output"
+        <div className="flex flex-wrap gap-1.5" aria-label="Quick commands">
+          {quick.map((q) => (
+            <button
+              key={q}
+              type="button"
+              className="ub-btn !min-h-[36px] !px-2.5 !py-1 !text-[10px]"
+              onClick={() => {
+                run(q);
+                input.current?.focus({ preventScroll: true });
+              }}
             >
-              {entries.map((en, idx) => (
-                <div key={en.id} className="mb-2">
-                  {en.cmd !== undefined && (
-                    <div>
-                      <span className="text-acid">arjun@system</span>
-                      <span className="text-muted">:~$</span>{' '}
-                      <span className="text-bone">{en.cmd}</span>
-                    </div>
-                  )}
-                  <TypedLines
-                    lines={en.lines}
-                    animate={!reduced && idx === entries.length - 1 && en.id !== 0}
-                    onDone={() => idx === entries.length - 1 && setBusy(false)}
-                  />
-                </div>
-              ))}
-              <div className="flex items-center">
-                <label htmlFor="terminal-input" className="shrink-0">
+              {q}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div
+        className="mt-6 overflow-hidden border border-line bg-[#060806]"
+        onClick={() => input.current?.focus({ preventScroll: true })}
+      >
+        <div className="flex items-center justify-between border-b border-line bg-ink-2/90 px-4 py-2">
+          <div className="flex items-center gap-1.5" aria-hidden>
+            <span className="h-2 w-2 bg-line" />
+            <span className="h-2 w-2 bg-line" />
+            <span className="h-2 w-2 bg-acid" />
+          </div>
+          <span className="ub-label">ARJUN / CONSOLE</span>
+          <span className="ub-label hidden sm:inline">tty1</span>
+        </div>
+        <div
+          ref={scroller}
+          data-lenis-prevent
+          className="h-[380px] overflow-y-auto px-4 py-4 font-mono text-[12.5px] leading-[1.7] sm:h-[440px] sm:px-5 sm:text-[13px]"
+          role="log"
+          aria-live="polite"
+          aria-label="Terminal output"
+        >
+          {entries.map((en, idx) => (
+            <div key={en.id} className="mb-2">
+              {en.cmd !== undefined && (
+                <div>
                   <span className="text-acid">arjun@system</span>
-                  <span className="text-muted">:~$</span>&nbsp;
-                </label>
-                <div className="relative flex-1">
-                  <input
-                    id="terminal-input"
-                    ref={input}
-                    value={value}
-                    onChange={(e) => setValue(e.target.value)}
-                    onKeyDown={onKey}
-                    autoComplete="off"
-                    autoCapitalize="off"
-                    spellCheck={false}
-                    aria-label="Terminal command input"
-                    className="peer w-full bg-transparent text-base text-bone caret-transparent outline-none disabled:opacity-100 sm:text-[13px]"
-                    style={{ cursor: 'text' }}
-                  />
-                  <span aria-hidden className="pointer-events-none absolute top-0 whitespace-pre text-transparent">
-                    {value}
-                    <span className="ml-px inline-block h-[1.1em] w-[0.6em] translate-y-[0.2em] animate-blink bg-acid" />
-                  </span>
+                  <span className="text-muted">:~$</span>{' '}
+                  <span className="text-bone">{en.cmd}</span>
                 </div>
-              </div>
+              )}
+              <TypedLines
+                lines={en.lines}
+                animate={!reduced && idx === entries.length - 1 && en.id !== 0}
+                onDone={() => idx === entries.length - 1 && setBusy(false)}
+              />
+            </div>
+          ))}
+          <div className="flex items-center">
+            <label htmlFor="terminal-input" className="shrink-0">
+              <span className="text-acid">arjun@system</span>
+              <span className="text-muted">:~$</span>&nbsp;
+            </label>
+            <div className="relative flex-1">
+              <input
+                id="terminal-input"
+                ref={input}
+                value={value}
+                onChange={(e) => setValue(e.target.value)}
+                onKeyDown={onKey}
+                autoComplete="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                aria-label="Terminal command input"
+                className="peer w-full bg-transparent text-base text-bone caret-transparent outline-none disabled:opacity-100 sm:text-[13px]"
+                style={{ cursor: 'text' }}
+              />
+              <span aria-hidden className="pointer-events-none absolute top-0 whitespace-pre text-transparent">
+                {value}
+                <span className="ml-px inline-block h-[1.1em] w-[0.6em] translate-y-[0.2em] animate-blink bg-acid" />
+              </span>
             </div>
           </div>
         </div>

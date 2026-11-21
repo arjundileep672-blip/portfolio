@@ -145,7 +145,6 @@ export function Navigation() {
                 </motion.li>
               ))}
             </ul>
-            <p className="ub-label mt-6 shrink-0">Think beyond. Build without limits.</p>
           </motion.div>
         )}
       </AnimatePresence>

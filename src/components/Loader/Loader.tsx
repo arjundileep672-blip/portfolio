@@ -75,11 +75,11 @@ export function Loader() {
     const tasks: Promise<unknown>[] = [
       document.fonts?.ready ?? Promise.resolve(),
       import('@/scenes/HeroScene').catch(() => null),
-      new Promise((r) => setTimeout(r, reduced ? 200 : 900)),
+      new Promise((r) => setTimeout(r, reduced ? 150 : 450)),
     ];
     tasks.forEach((t) => t.then(() => setProgress(Math.round((++done / tasks.length) * 100))));
-    const finish = () => setTimeout(() => setLoaded(true), reduced ? 50 : 450);
-    const cap = setTimeout(() => { setProgress(100); finish(); }, 4500);
+    const finish = () => setTimeout(() => setLoaded(true), reduced ? 50 : 220);
+    const cap = setTimeout(() => { setProgress(100); finish(); }, 3500);
     Promise.all(tasks).then(() => { clearTimeout(cap); finish(); });
     return () => clearTimeout(cap);
   }, [setLoaded, reduced]);
@@ -89,9 +89,11 @@ export function Loader() {
       {!loaded && (
         <motion.div
           key="loader"
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-ink"
+          className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-ink ${
+            loaded ? 'pointer-events-none' : ''
+          }`}
           exit={reduced ? { opacity: 0 } : { clipPath: 'inset(0 0 100% 0)' }}
-          transition={{ duration: reduced ? 0.2 : 0.9, ease: [0.76, 0, 0.24, 1] }}
+          transition={{ duration: reduced ? 0.15 : 0.6, ease: [0.76, 0, 0.24, 1] }}
           role="status"
           aria-live="polite"
           aria-label={`Loading ARJUN, ${progress} percent`}
@@ -112,11 +114,10 @@ export function Loader() {
           </div>
           <div className="relative mt-8 flex w-[min(320px,70vw)] items-center gap-4">
             <div className="h-px flex-1 bg-line">
-              <motion.div className="h-px bg-acid" animate={{ width: `${progress}%` }} transition={{ duration: 0.4 }} />
+              <motion.div className="h-px bg-acid" animate={{ width: `${progress}%` }} transition={{ duration: 0.35 }} />
             </div>
             <span className="w-10 text-right font-mono text-[11px] tabular-nums text-muted">{String(progress).padStart(3, '0')}</span>
           </div>
-          <p className="ub-label relative mt-4">Think beyond. Build without limits.</p>
         </motion.div>
       )}
     </AnimatePresence>

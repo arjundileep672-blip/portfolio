@@ -1,11 +1,13 @@
 import { lazy } from 'react';
 import { ContourBackdrop } from '@/components/editorial/ContourBackdrop';
 import { SimulationPlate } from '@/components/editorial/SimulationPlate';
-import { SectionTag, SplitReveal } from '@/components/ui/Motion';
+import { ParallaxLayer, SectionTag, SplitReveal } from '@/components/ui/Motion';
 import { SceneFrame } from '@/components/SceneFrame/SceneFrame';
 import type { PlaygroundProps } from '@/scenes/types';
 
 const Playground = lazy(() => import('@/scenes/Playground'));
+
+const specs = ['WebGL2', 'GLSL', '5 Geometries', '5 Materials', 'Realtime GPU'];
 
 export function Experiments() {
   return (
@@ -13,34 +15,35 @@ export function Experiments() {
       id="experiments"
       data-surface="dark"
       aria-labelledby="experiments-title"
-      className="relative overflow-hidden border-t border-line bg-ink text-bone py-24 outline-none sm:py-32"
+      className="relative overflow-hidden border-t border-line bg-ink py-20 text-bone outline-none sm:py-28"
     >
-      <ContourBackdrop variant="dark" seed={6} density="sparse" className="opacity-55" />
+      <ParallaxLayer distance={28} className="pointer-events-none absolute inset-0">
+        <ContourBackdrop variant="dark" seed={6} density="sparse" className="opacity-50" />
+      </ParallaxLayer>
 
       <div className="section-pad relative z-10">
-        <SectionTag
-          index="05"
-          label="Shader & Geometry Lab"
-          annotation="GPU // REALTIME SYNTHESIS"
-        />
-        <div className="mt-10 grid gap-8 lg:grid-cols-12 lg:items-end">
+        <SectionTag index="05" label="Shader Lab" annotation="GPU // REALTIME" />
+        <div className="mt-8 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <SplitReveal
             id="experiments-title"
-            text="Procedural synthesis."
-            className="display-lg lg:col-span-8"
+            text="Shader Lab."
+            className="display-lg"
           />
-          <p className="text-[14px] leading-relaxed text-bone/65 lg:col-span-4">
-            Real-time geometry, material, and noise synthesis running directly on the GPU.
-          </p>
+          <ul className="flex flex-wrap gap-1.5" aria-label="Capabilities">
+            {specs.map((item) => (
+              <li key={item} className="chip !text-[10px]">
+                {item}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 
-      <div className="section-pad relative z-10 mt-12">
+      <div className="section-pad relative z-10 mt-10">
         <SimulationPlate
-          plate="PLATE 05"
-          title="PROCEDURAL SHADER & GEOMETRY LAB"
-          spec="WEBGL2 · 5 GEOMETRIES · 5 MATERIALS · 3 LIGHTING PRESETS"
-          caption="Switch geometries, materials, and lighting · Click the 3D specimen to trigger a deformation wave"
+          plate="05"
+          title="PROCEDURAL SHADER LAB"
+          spec="5 GEOMETRIES · 5 MATERIALS · 3 LIGHTS"
         >
           <SceneFrame<PlaygroundProps>
             scene={Playground}
@@ -52,7 +55,7 @@ export function Experiments() {
                 The playground needs WebGL, which isn't available in this browser.
               </div>
             }
-            className="h-[72svh] min-h-[500px] border border-line bg-ink sm:h-[82svh] sm:min-h-[600px]"
+            className="h-[78svh] min-h-[540px] border border-line bg-ink sm:h-[86svh] sm:min-h-[640px]"
           />
         </SimulationPlate>
       </div>

@@ -1,70 +1,76 @@
-import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { useRef, useState } from 'react';
+import { motion, useReducedMotion, useScroll } from 'framer-motion';
 import { ContourBackdrop } from '@/components/editorial/ContourBackdrop';
-import { SectionTag, SplitReveal } from '@/components/ui/Motion';
-import { milestones, type JourneyCategory } from '@/data/timeline';
+import { ParallaxLayer, SectionTag, SplitReveal } from '@/components/ui/Motion';
+import { milestones, type Milestone } from '@/data/timeline';
+
+type FilterState = 'all' | Milestone['state'];
+
+const FILTERS: { id: FilterState; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'done', label: 'Done' },
+  { id: 'now', label: 'Now' },
+  { id: 'next', label: 'Next' },
+];
 
 const stateLabel = { done: 'Done', now: 'Now', next: 'Next' } as const;
 
 export function Journey() {
-  const cats = ['All', ...Array.from(new Set(milestones.map((m) => m.category)))] as (
-    | 'All'
-    | JourneyCategory
-  )[];
-  const [cat, setCat] = useState<'All' | JourneyCategory>('All');
+  const [filter, setFilter] = useState<FilterState>('all');
   const [openId, setOpenId] = useState<string | null>(null);
-  const list = milestones.filter((m) => cat === 'All' || m.category === cat);
+  const reduce = useReducedMotion();
+  const spineRef = useRef<HTMLOListElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: spineRef,
+    offset: ['start 75%', 'end 65%'],
+  });
+
+  const list = milestones.filter((m) => filter === 'all' || m.state === filter);
 
   return (
     <section
       id="journey"
       data-surface="light"
       aria-labelledby="journey-title"
-      className="relative overflow-hidden border-t border-paper-line bg-paper text-paper-ink section-pad py-24 outline-none sm:py-32"
+      className="relative overflow-hidden border-t border-paper-line bg-paper section-pad py-20 text-paper-ink outline-none sm:py-28"
     >
-      <ContourBackdrop variant="light" seed={7} density="sparse" />
+      <ParallaxLayer distance={28} className="pointer-events-none absolute inset-0">
+        <ContourBackdrop variant="light" seed={7} density="sparse" />
+      </ParallaxLayer>
 
       <div className="relative z-10">
-        <SectionTag
-          index="06"
-          label="Trajectory"
-          surface="light"
-          annotation="LEARNING PROGRESSION"
-        />
-        <div className="mt-10 grid gap-8 lg:grid-cols-12 lg:items-end">
-          <SplitReveal
-            id="journey-title"
-            text="Progression."
-            className="display-lg text-paper-ink lg:col-span-7"
-          />
-          <p className="text-[14px] leading-relaxed text-paper-ink/75 lg:col-span-5">
-            Foundations, active research, and upcoming engineering milestones.
-          </p>
+        <SectionTag index="06" label="Trajectory" surface="light" />
+        <div className="mt-8 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+          <SplitReveal id="journey-title" text="Progression." className="display-lg text-paper-ink" />
+
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter progression by state">
+            {FILTERS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                className="ub-btn min-h-[40px] px-3.5"
+                aria-pressed={filter === f.id}
+                onClick={() => setFilter(f.id)}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <div
-          className="no-scrollbar -mx-4 mt-12 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0"
-          role="group"
-          aria-label="Filter journey by category"
-        >
-          {cats.map((c) => (
-            <button
-              key={c}
-              type="button"
-              className="ub-btn shrink-0"
-              aria-pressed={cat === c}
-              onClick={() => setCat(c)}
-            >
-              {c}
-            </button>
-          ))}
-        </div>
-
-        <ol className="relative mt-12">
+        <ol ref={spineRef} className="relative mt-12">
           <span
             className="absolute bottom-0 left-[7px] top-0 w-px bg-paper-line md:left-1/2"
             aria-hidden
           />
+          {!reduce && (
+            <motion.span
+              className="absolute bottom-0 left-[7px] top-0 w-px origin-top bg-paper-accent md:left-1/2"
+              style={{ scaleY: scrollYProgress }}
+              aria-hidden
+            />
+          )}
+
           {list.map((m, i) => {
             const left = i % 2 === 0;
             const open = openId === m.id;
@@ -72,11 +78,11 @@ export function Journey() {
               <motion.li
                 key={m.id}
                 layout
-                initial={{ opacity: 0, y: 24 }}
+                initial={reduce ? false : { opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-10% 0px' }}
-                transition={{ duration: 0.7, delay: 0.04 * i }}
-                className={`relative pb-10 pl-10 md:w-1/2 md:pl-0 ${
+                viewport={{ once: true, margin: '-8% 0px' }}
+                transition={{ duration: 0.65, delay: 0.03 * i }}
+                className={`relative pb-9 pl-10 md:w-1/2 md:pl-0 ${
                   left ? 'md:pr-14 md:text-right' : 'md:ml-auto md:pl-14'
                 }`}
               >
@@ -96,8 +102,9 @@ export function Journey() {
                   aria-expanded={open}
                   className="group w-full text-left md:text-inherit"
                   style={{ textAlign: 'inherit' }}
+                  data-cursor={open ? 'Close' : 'Read'}
                 >
-                  <span className={`flex flex-wrap items-center gap-3 ${left ? 'md:justify-end' : ''}`}>
+                  <span className={`flex flex-wrap items-center gap-2.5 ${left ? 'md:justify-end' : ''}`}>
                     <span className="ub-label">{m.category}</span>
                     <span
                       className={`font-mono text-[10px] uppercase tracking-widest ${
@@ -112,16 +119,16 @@ export function Journey() {
                       <span className="font-mono text-[10px] text-paper-muted">· {m.period}</span>
                     )}
                   </span>
-                  <span className="mt-2 block font-display text-2xl font-medium tracking-[-0.03em] text-paper-ink transition-colors group-hover:text-paper-accent sm:text-3xl">
+                  <span className="mt-1.5 block font-display text-2xl font-medium tracking-[-0.03em] text-paper-ink transition-colors group-hover:text-paper-accent sm:text-3xl">
                     {m.title}
                   </span>
                 </button>
                 <motion.p
                   initial={false}
                   animate={{ height: open ? 'auto' : 0, opacity: open ? 1 : 0 }}
-                  className="overflow-hidden text-[15px] leading-relaxed text-paper-ink/75"
+                  className="overflow-hidden text-[14.5px] leading-relaxed text-paper-ink/75"
                 >
-                  <span className="block pt-3">{m.description}</span>
+                  <span className="block pt-2.5">{m.description}</span>
                 </motion.p>
               </motion.li>
             );

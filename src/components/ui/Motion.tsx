@@ -1,5 +1,6 @@
-import { motion, useInView, useReducedMotion } from 'framer-motion';
+import { motion, useInView, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { useRef, type ReactNode, type MouseEvent } from 'react';
+import { useFinePointer } from '@/hooks/useDevice';
 
 /** Fade/slide in once when scrolled into view. */
 export function Reveal({ children, delay = 0, y = 28, className = '', as = 'div' }: { children: ReactNode; delay?: number; y?: number; className?: string; as?: 'div' | 'li' | 'span' | 'p' }) {
@@ -124,5 +125,58 @@ export function Magnetic({ children, className = '', href, onClick, cursor, aria
     <button ref={ref as React.RefObject<HTMLButtonElement>} type="button" onClick={onClick} disabled={disabled} {...common}>
       {children}
     </button>
+  );
+}
+
+/** Subtle scroll-linked parallax wrapper disabled under reduced-motion or coarse touch viewports. */
+export function ParallaxLayer({
+  children,
+  distance = 36,
+  className = '',
+}: {
+  children: ReactNode;
+  distance?: number;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const fine = useFinePointer();
+  const enabled = fine && !reduce;
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
+  const y = useTransform(scrollYProgress, [0, 1], [-distance, distance]);
+
+  return (
+    <div ref={ref} className={className}>
+      {enabled ? (
+        <motion.div className="h-full w-full" style={{ y }}>
+          {children}
+        </motion.div>
+      ) : (
+        children
+      )}
+    </div>
+  );
+}
+
+/** Architectural hairline rule that draws horizontally across once when scrolled into view. */
+export function SectionRule({
+  surface = 'dark',
+  className = '',
+}: {
+  surface?: 'dark' | 'light';
+  className?: string;
+}) {
+  const reduce = useReducedMotion();
+  const bg = surface === 'light' ? 'bg-paper-line' : 'bg-line';
+  return (
+    <motion.div
+      aria-hidden
+      className={`h-px w-full ${bg} ${className}`}
+      style={{ transformOrigin: 'left' }}
+      initial={reduce ? false : { scaleX: 0 }}
+      whileInView={{ scaleX: 1 }}
+      viewport={{ once: true, amount: 'some' }}
+      transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+    />
   );
 }

@@ -1,5 +1,5 @@
 import { lazy } from 'react';
-import { ArrowDown } from 'lucide-react';
+import { TerminalSquare } from 'lucide-react';
 import { ContourBackdrop } from '@/components/editorial/ContourBackdrop';
 import { SimulationPlate } from '@/components/editorial/SimulationPlate';
 import { ProjectExhibit } from '@/components/Projects/ProjectExhibit';
@@ -13,7 +13,7 @@ const Playground = lazy(() => import('@/scenes/Playground'));
 const specs = ['WebGL2', 'GLSL', '5 Geometries', 'Realtime GPU'] as const;
 
 export function Experiments() {
-  const { scrollTo } = useUnbound();
+  const { scrollTo, setTerminalOpen } = useUnbound();
 
   const stage = (
     <SimulationPlate
@@ -39,16 +39,12 @@ export function Experiments() {
 
   const actions = (
     <Magnetic
-      onClick={() => scrollTo('terminal')}
+      onClick={() => setTerminalOpen(true)}
       cursor="Console"
       className="ub-cta-primary group h-11 justify-center gap-2.5 px-5 font-mono text-xs font-semibold uppercase tracking-[0.14em]"
     >
-      <span>Open Direct Shell</span>
-      <ArrowDown
-        size={14}
-        className="transition-transform group-hover:translate-y-0.5"
-        aria-hidden
-      />
+      <TerminalSquare size={14} aria-hidden />
+      <span>Open Console</span>
     </Magnetic>
   );
 
@@ -68,12 +64,12 @@ export function Experiments() {
         className="pointer-events-none absolute right-[4vw] top-8 hidden select-none lg:block"
       >
         <span className="font-display text-[13rem] font-black leading-none tracking-tightest text-outline opacity-30">
-          05
+          04
         </span>
       </ParallaxLayer>
 
       <div className="section-pad relative z-10 mb-8">
-        <SectionTag index="05" label="Shader Lab" annotation="EXHIBIT 003 / 003 · GPU REALTIME" />
+        <SectionTag index="04" label="Shader Lab" annotation="EXHIBIT 003 / 003 · GPU REALTIME" />
       </div>
 
       <ProjectExhibit

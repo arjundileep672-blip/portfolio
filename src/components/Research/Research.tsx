@@ -253,7 +253,7 @@ export function Research() {
       </ParallaxLayer>
 
       <div className="section-pad relative z-10 mb-8">
-        <SectionTag index="04" label="Research" annotation="EXHIBIT 002 / 003 · DEEP LEARNING" />
+        <SectionTag index="03" label="Research" annotation="EXHIBIT 002 / 003 · DEEP LEARNING" />
       </div>
 
       {primary && (

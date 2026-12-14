@@ -81,14 +81,14 @@ function RegionMarkerPin({
       {/* Core Surface Beacon Pin */}
       <mesh position={[0, 0, 0.02]} raycast={() => null}>
         <octahedronGeometry args={[selected ? 0.055 : 0.04, 0]} />
-        <meshBasicMaterial color={selected ? '#C5FF55' : '#F2F2EA'} />
+        <meshBasicMaterial color={selected ? '#D97796' : '#F1E8E7'} />
       </mesh>
 
       {/* Surface Footprint Ring */}
       <mesh ref={ringRef} position={[0, 0, 0.005]} raycast={() => null}>
         <ringGeometry args={[0.065, 0.085, 24]} />
         <meshBasicMaterial
-          color={selected ? '#C5FF55' : '#9FD4FF'}
+          color={selected ? '#D97796' : '#9FD4FF'}
           side={THREE.DoubleSide}
           transparent
           opacity={selected ? 0.95 : 0.65}
@@ -101,7 +101,7 @@ function RegionMarkerPin({
           <mesh>
             <ringGeometry args={[0.12, 0.132, 4]} />
             <meshBasicMaterial
-              color="#C5FF55"
+              color="#D97796"
               side={THREE.DoubleSide}
               transparent
               opacity={selected ? 0.9 : 0.48}

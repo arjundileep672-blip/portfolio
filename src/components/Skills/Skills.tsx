@@ -155,7 +155,7 @@ function NodeMap({
 
 export function Skills() {
   const [selected, setSelected] = useState<Skill | null>(null);
-  const [view, setView] = useState<'universe' | 'map'>('universe');
+  const [view, setView] = useState<'universe' | 'map'>('map');
 
   useEffect(() => {
     scheduleScrollRefresh(80);
@@ -177,12 +177,12 @@ export function Skills() {
         className="pointer-events-none absolute right-[4vw] top-8 hidden select-none lg:block"
       >
         <span className="font-display text-[14rem] font-black leading-none tracking-tightest text-outline opacity-30">
-          02
+          05
         </span>
       </ParallaxLayer>
 
       <div className="section-pad relative z-10">
-        <SectionTag index="02" label="Stack" annotation="21 NODES · 6 CLUSTERS" />
+        <SectionTag index="05" label="Stack" annotation="21 NODES · 6 CLUSTERS" />
         <div className="mt-8 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
           <SplitReveal
             id="skills-title"
@@ -193,18 +193,18 @@ export function Skills() {
             <button
               type="button"
               className="ub-btn"
-              aria-pressed={view === 'universe'}
-              onClick={() => setView('universe')}
-            >
-              3D Constellation
-            </button>
-            <button
-              type="button"
-              className="ub-btn"
               aria-pressed={view === 'map'}
               onClick={() => setView('map')}
             >
               Node Map
+            </button>
+            <button
+              type="button"
+              className="ub-btn"
+              aria-pressed={view === 'universe'}
+              onClick={() => setView('universe')}
+            >
+              3D Constellation
             </button>
           </div>
         </div>
@@ -217,7 +217,7 @@ export function Skills() {
       <div className="section-pad relative z-10 mt-10">
         {view === 'universe' ? (
           <SimulationPlate
-            plate="02"
+            plate="05"
             title="SKILLS CONSTELLATION"
             spec="WEBGL2 · 6 CLUSTERS · 21 NODES"
           >

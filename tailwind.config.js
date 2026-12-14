@@ -4,12 +4,12 @@ export default {
   theme: {
     extend: {
       colors: {
-        /* Preserved darkroom tokens used by untouched src/scenes/** WebGL simulations */
-        ink: { DEFAULT: '#080A08', 2: '#111411', 3: '#181C17' },
-        bone: '#F2F2EA',
-        acid: { DEFAULT: '#C5FF55', dim: '#8FBF3A' },
-        muted: '#858B80',
-        line: '#282D27',
+        /* Seamless Burgundy Noir 3D darkroom tokens used by WebGL scenes & HUD */
+        ink: { DEFAULT: '#100A0E', 2: '#1C1018', 3: '#2A1822' },
+        bone: '#F1E8E7',
+        acid: { DEFAULT: '#D97796', dim: '#B85D7A' },
+        muted: '#BFAEB6',
+        line: '#422836',
         paper: {
           DEFAULT: '#ECECE4',
           2: '#E1E1D7',

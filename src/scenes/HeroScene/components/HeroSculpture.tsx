@@ -309,22 +309,22 @@ export function HeroSculpture({
       <mesh scale={0.86}>
         <icosahedronGeometry args={[1, quality === 'low' ? 16 : 32]} />
         <meshPhysicalMaterial
-          color="#080A08"
+          color="#100A0E"
           metalness={0.95}
           roughness={0.12}
           clearcoat={1}
           clearcoatRoughness={0.08}
           iridescence={0.85}
           iridescenceIOR={1.5}
-          emissive="#C5FF55"
-          emissiveIntensity={secretActive ? 0.35 : 0.05}
+          emissive="#D97796"
+          emissiveIntensity={secretActive ? 0.35 : 0.08}
         />
       </mesh>
 
       {/* Subtle Geodesic Halo Lattice (only visible on morph/secret pulse so surface stays sleek) */}
       <mesh ref={wireCageRef} geometry={cageGeo} raycast={() => null}>
         <meshBasicMaterial
-          color="#C5FF55"
+          color="#D97796"
           wireframe
           transparent
           opacity={secretActive ? 0.22 : 0.035}
@@ -335,15 +335,15 @@ export function HeroSculpture({
       <group ref={outerRingARef} rotation={[0.65, 0.2, 0]}>
         <mesh raycast={() => null}>
           <torusGeometry args={[1.38, 0.004, 12, quality === 'low' ? 64 : 120]} />
-          <meshBasicMaterial color="#C5FF55" transparent opacity={0.28} />
+          <meshBasicMaterial color="#D97796" transparent opacity={0.32} />
         </mesh>
         <mesh position={[1.38, 0, 0]} raycast={() => null}>
           <sphereGeometry args={[0.024, 12, 12]} />
-          <meshBasicMaterial color="#C5FF55" />
+          <meshBasicMaterial color="#D97796" />
         </mesh>
         <mesh position={[-1.38, 0, 0]} raycast={() => null}>
           <sphereGeometry args={[0.018, 12, 12]} />
-          <meshBasicMaterial color="#F2F2EA" />
+          <meshBasicMaterial color="#F1E8E7" />
         </mesh>
       </group>
 
@@ -351,11 +351,11 @@ export function HeroSculpture({
       <group ref={outerRingBRef} rotation={[-0.45, 0.5, -0.5]}>
         <mesh raycast={() => null}>
           <torusGeometry args={[1.52, 0.003, 8, quality === 'low' ? 64 : 120]} />
-          <meshBasicMaterial color="#F2F2EA" transparent opacity={0.12} />
+          <meshBasicMaterial color="#F1E8E7" transparent opacity={0.12} />
         </mesh>
         <mesh position={[0, 1.52, 0]} raycast={() => null}>
           <boxGeometry args={[0.032, 0.032, 0.032]} />
-          <meshBasicMaterial color="#C5FF55" />
+          <meshBasicMaterial color="#D97796" />
         </mesh>
       </group>
 
@@ -364,7 +364,7 @@ export function HeroSculpture({
         <torusGeometry args={[1.2, 0.008, 12, 96]} />
         <meshBasicMaterial
           ref={pulseRingMatRef}
-          color="#C5FF55"
+          color="#D97796"
           transparent
           opacity={0}
           depthWrite={false}
@@ -382,7 +382,7 @@ export function HeroSculpture({
           />
         </bufferGeometry>
         <pointsMaterial
-          color="#C5FF55"
+          color="#D97796"
           size={quality === 'low' ? 0.028 : 0.022}
           transparent
           opacity={secretActive ? 0.85 : 0.52}

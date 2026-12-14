@@ -317,12 +317,12 @@ export function Projects() {
         className="pointer-events-none absolute right-[4vw] top-8 hidden select-none lg:block"
       >
         <span className="font-display text-[15rem] font-black leading-none tracking-tightest text-outline opacity-25">
-          01
+          02
         </span>
       </ParallaxLayer>
 
       <div className="section-pad relative z-10">
-        <SectionTag index="03" label="Selected Work" annotation="GALLERY // 003 LIVE EXHIBITS" />
+        <SectionTag index="02" label="Selected Work" annotation="GALLERY // 003 LIVE EXHIBITS" />
         <SplitReveal id="projects-title" text="Engineering gallery." className="display-lg mt-6" />
 
         {/* Architectural Exhibition Directory Strip */}

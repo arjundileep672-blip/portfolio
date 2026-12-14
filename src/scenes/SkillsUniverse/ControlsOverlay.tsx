@@ -155,7 +155,7 @@ export default function ControlsOverlay({
                 <span className="ub-label mb-1 flex items-center gap-1.5 text-[10px]">
                   <span
                     className="inline-block h-1.5 w-1.5 rounded-full"
-                    style={{ backgroundColor: inspectCategory?.color ?? '#C5FF55' }}
+                    style={{ backgroundColor: inspectCategory?.color ?? '#D97796' }}
                   />
                   Cluster // {inspectCategory?.label ?? activeInspectSkill.category}
                   {!selectedSkill && (

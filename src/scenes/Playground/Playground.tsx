@@ -30,9 +30,10 @@ const MATERIAL_OPTIONS: { id: PlaygroundMaterialType; label: string }[] = [
 ];
 
 const LIGHTING_PRESETS: { id: PlaygroundLightingPreset; label: string; color: string }[] = [
+  { id: 'rose', label: 'Rose Noir', color: '#D97796' },
   { id: 'acid', label: 'Acid Lab', color: '#C5FF55' },
   { id: 'studio', label: 'Studio Cool', color: '#9FD4FF' },
-  { id: 'mono', label: 'Editorial Mono', color: '#F2F2EA' },
+  { id: 'mono', label: 'Editorial Mono', color: '#F1E8E7' },
 ];
 
 function PlaygroundCameraRig({
@@ -105,7 +106,7 @@ export default function Playground({
 }: PlaygroundProps) {
   const [geometryType, setGeometryType] = useState<PlaygroundGeometryType>('torusKnot');
   const [materialType, setMaterialType] = useState<PlaygroundMaterialType>('iridescent');
-  const [lightingPreset, setLightingPreset] = useState<PlaygroundLightingPreset>('acid');
+  const [lightingPreset, setLightingPreset] = useState<PlaygroundLightingPreset>('rose');
   const [rotationSpeed, setRotationSpeed] = useState<number>(0.8);
   const [deformation, setDeformation] = useState<number>(0.45);
   const [lightingIntensity, setLightingIntensity] = useState<number>(1.2);
@@ -120,7 +121,7 @@ export default function Playground({
   const handleResetAll = () => {
     setGeometryType('torusKnot');
     setMaterialType('iridescent');
-    setLightingPreset('acid');
+    setLightingPreset('rose');
     setRotationSpeed(0.8);
     setDeformation(0.45);
     setLightingIntensity(1.2);
@@ -129,14 +130,16 @@ export default function Playground({
   };
 
   const keyLightColor =
-    lightingPreset === 'acid'
+    lightingPreset === 'rose'
+      ? '#D97796'
+      : lightingPreset === 'acid'
       ? '#C5FF55'
       : lightingPreset === 'studio'
       ? '#9FD4FF'
-      : '#F2F2EA';
+      : '#F1E8E7';
 
   const fillLightColor =
-    lightingPreset === 'studio' ? '#FFB86B' : '#F2F2EA';
+    lightingPreset === 'studio' ? '#FFB86B' : '#F1E8E7';
 
   const dprRange: [number, number] =
     quality === 'low' ? [1, 1.25] : quality === 'balanced' ? [1, 1.5] : [1, 2];
@@ -149,8 +152,8 @@ export default function Playground({
         camera={{ position: [0, 0.4, 4.8], fov: 44, near: 0.1, far: 50 }}
         gl={{ antialias: quality !== 'low', powerPreference: 'high-performance' }}
       >
-        <color attach="background" args={['#080A08']} />
-        <fog attach="fog" args={['#080A08', 8, 22]} />
+        <color attach="background" args={['#100A0E']} />
+        <fog attach="fog" args={['#100A0E', 8, 22]} />
         <AdaptiveDpr pixelated />
 
         <ambientLight intensity={0.45 * lightingIntensity} />

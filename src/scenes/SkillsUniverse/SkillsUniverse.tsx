@@ -47,7 +47,7 @@ function AmbientStarfield({ count, reducedMotion }: { count: number; reducedMoti
         />
       </bufferGeometry>
       <pointsMaterial
-        color="#858B80"
+        color="#BFAEB6"
         size={0.032}
         transparent
         opacity={0.45}
@@ -227,18 +227,18 @@ export default function SkillsUniverse({
         gl={{ antialias: quality !== 'low', powerPreference: 'high-performance' }}
         onPointerMissed={() => handleSelectSkill(null)}
       >
-        <color attach="background" args={['#080A08']} />
-        <fog attach="fog" args={['#080A08', 10, 26]} />
+        <color attach="background" args={['#100A0E']} />
+        <fog attach="fog" args={['#100A0E', 10, 26]} />
         <AdaptiveDpr pixelated />
 
         <ambientLight intensity={0.65} />
-        <directionalLight position={[6, 8, 6]} intensity={1.4} color="#F2F2EA" />
-        <pointLight position={[0, 0, 0]} intensity={1.2} color="#C5FF55" distance={12} />
+        <directionalLight position={[6, 8, 6]} intensity={1.4} color="#F1E8E7" />
+        <pointLight position={[0, 0, 0]} intensity={1.2} color="#D97796" distance={12} />
 
         {/* Central ARJUN Core Nexus */}
         <mesh raycast={() => null}>
           <octahedronGeometry args={[0.28, 0]} />
-          <meshBasicMaterial color="#C5FF55" wireframe transparent opacity={0.35} />
+          <meshBasicMaterial color="#D97796" wireframe transparent opacity={0.35} />
         </mesh>
 
         <Connections

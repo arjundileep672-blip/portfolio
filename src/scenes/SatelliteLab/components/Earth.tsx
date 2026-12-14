@@ -246,7 +246,7 @@ export function Earth({
           <mesh rotation={[Math.PI / 2, 0, 0]}>
             <ringGeometry args={[1.76, 1.768, 96]} />
             <meshBasicMaterial
-              color="#282D27"
+              color="#422836"
               side={THREE.DoubleSide}
               transparent
               opacity={0.7}
@@ -255,7 +255,7 @@ export function Earth({
           <mesh>
             <ringGeometry args={[1.78, 1.785, 96]} />
             <meshBasicMaterial
-              color="#282D27"
+              color="#422836"
               side={THREE.DoubleSide}
               transparent
               opacity={0.45}

@@ -162,9 +162,9 @@ export default function HeroScene({
       >
         <AdaptiveDpr pixelated />
         <ambientLight intensity={0.45} />
-        <directionalLight position={[5, 6, 5]} intensity={1.8} color="#F2F2EA" />
-        <pointLight position={[-4, -3, 3]} intensity={1.2} color="#C5FF55" distance={14} />
-        {quality !== 'low' && <StudioEnvironment preset="acid" intensity={quality === 'high' ? 0.9 : 0.7} />}
+        <directionalLight position={[5, 6, 5]} intensity={1.8} color="#F1E8E7" />
+        <pointLight position={[-4, -3, 3]} intensity={1.3} color="#D97796" distance={14} />
+        {quality !== 'low' && <StudioEnvironment preset="rose" intensity={quality === 'high' ? 0.9 : 0.7} />}
 
         <HeroSculpture
           quality={quality}
@@ -189,7 +189,7 @@ export default function HeroScene({
         >
           {/* Expanding concentric cyber pulse rings */}
           <div
-            className="absolute left-1/2 top-[48%] h-[42vmin] w-[42vmin] rounded-full border border-acid/80 shadow-[0_0_40px_rgba(197,255,85,0.45),inset_0_0_30px_rgba(197,255,85,0.2)] lg:left-[68%] lg:top-1/2"
+            className="absolute left-1/2 top-[48%] h-[42vmin] w-[42vmin] rounded-full border border-acid/80 shadow-[0_0_40px_rgba(217,119,150,0.45),inset_0_0_30px_rgba(217,119,150,0.2)] lg:left-[68%] lg:top-1/2"
             style={{ animation: 'morphRingExpand 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards' }}
           />
           <div
@@ -198,7 +198,7 @@ export default function HeroScene({
           />
           {/* Brief horizontal cyber-glitch scanline flash */}
           <div
-            className="absolute inset-0 bg-[linear-gradient(to_bottom,transparent_0%,rgba(197,255,85,0.09)_48%,rgba(159,212,255,0.14)_50%,transparent_54%)]"
+            className="absolute inset-0 bg-[linear-gradient(to_bottom,transparent_0%,rgba(217,119,150,0.11)_48%,rgba(159,212,255,0.14)_50%,transparent_54%)]"
             style={{ animation: 'cyberGlitchFlash 0.42s steps(4) forwards' }}
           />
         </div>
@@ -223,7 +223,7 @@ export default function HeroScene({
                 key={m.id}
                 className={`h-1 transition-all duration-300 ${
                   morphIndex % MORPH_STATES.length === m.id
-                    ? 'w-3 bg-acid shadow-[0_0_8px_rgba(197,255,85,0.85)]'
+                    ? 'w-3 bg-acid shadow-[0_0_8px_rgba(217,119,150,0.85)]'
                     : 'w-1 bg-bone/25'
                 }`}
               />

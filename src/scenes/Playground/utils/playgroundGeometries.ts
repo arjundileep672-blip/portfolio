@@ -14,7 +14,7 @@ export type PlaygroundMaterialType =
   | 'wireframe'
   | 'normal';
 
-export type PlaygroundLightingPreset = 'acid' | 'studio' | 'mono';
+export type PlaygroundLightingPreset = 'rose' | 'acid' | 'studio' | 'mono';
 
 /**
  * Generates a procedural twisted Mobius / harmonic ribbon surface BufferGeometry.

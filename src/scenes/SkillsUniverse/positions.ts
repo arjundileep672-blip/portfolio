@@ -128,7 +128,7 @@ export function computeUniverseLayout(categories: SkillCategory[]): {
                 targetId: relId,
                 sourcePos: node1.position,
                 targetPos: node2.position,
-                color: '#C5FF55', // Acid green for cross-discipline relations
+                color: '#D97796', // Rose accent for cross-discipline relations
                 isRelated: true,
               });
             }

@@ -1,26 +1,33 @@
 import { Environment, Lightformer } from '@react-three/drei';
 
 interface StudioEnvironmentProps {
-  preset?: 'acid' | 'studio' | 'mono';
+  preset?: 'rose' | 'acid' | 'studio' | 'mono';
   intensity?: number;
 }
 
 /**
  * Offline procedural environment map using Lightformers.
- * Zero external HDRI network fetches, fast initialization, tailored to UNBOUND palette.
+ * Zero external HDRI network fetches, fast initialization, tailored to Burgundy Noir + selectable presets.
  */
-export function StudioEnvironment({ preset = 'acid', intensity = 1 }: StudioEnvironmentProps) {
-  const accentColor = preset === 'acid' ? '#C5FF55' : preset === 'studio' ? '#9FD4FF' : '#F2F2EA';
-  const warmColor = preset === 'studio' ? '#FFB86B' : '#F2F2EA';
+export function StudioEnvironment({ preset = 'rose', intensity = 1 }: StudioEnvironmentProps) {
+  const accentColor =
+    preset === 'rose'
+      ? '#D97796'
+      : preset === 'acid'
+      ? '#C5FF55'
+      : preset === 'studio'
+      ? '#9FD4FF'
+      : '#F1E8E7';
+  const warmColor = preset === 'studio' ? '#FFB86B' : '#F1E8E7';
 
   return (
     <Environment resolution={256} frames={1}>
-      <color attach="background" args={['#080A08']} />
+      <color attach="background" args={['#100A0E']} />
       {/* Key overhead softbox */}
       <Lightformer
         form="rect"
         intensity={2.4 * intensity}
-        color="#F2F2EA"
+        color="#F1E8E7"
         scale={[10, 4, 1]}
         position={[0, 6, 2]}
         rotation={[Math.PI / 2.2, 0, 0]}

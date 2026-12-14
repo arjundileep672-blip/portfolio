@@ -91,7 +91,7 @@ function OrbitingSatellite({
         // @ts-expect-error R3F line primitive conflicts with SVG line in React JSX types
         <line geometry={orbitGeo as unknown as THREE.BufferGeometry}>
           <lineBasicMaterial
-            color={selected ? '#C5FF55' : sat.color}
+            color={selected ? '#D97796' : sat.color}
             transparent
             opacity={selected ? 0.85 : 0.28}
           />
@@ -118,8 +118,8 @@ function OrbitingSatellite({
           <mesh raycast={() => null}>
             <boxGeometry args={[0.14, 0.14, 0.22]} />
             <meshStandardMaterial
-              color={selected ? '#C5FF55' : '#F2F2EA'}
-              emissive={selected ? '#C5FF55' : sat.color}
+              color={selected ? '#D97796' : '#F1E8E7'}
+              emissive={selected ? '#D97796' : sat.color}
               emissiveIntensity={selected ? 0.55 : 0.18}
               metalness={0.85}
               roughness={0.22}
@@ -142,7 +142,7 @@ function OrbitingSatellite({
               {/* Strut */}
               <mesh position={[x > 0 ? -0.18 : 0.18, 0, 0]}>
                 <boxGeometry args={[0.08, 0.02, 0.02]} />
-                <meshStandardMaterial color="#858B80" metalness={0.8} roughness={0.3} />
+                <meshStandardMaterial color="#BFAEB6" metalness={0.8} roughness={0.3} />
               </mesh>
             </group>
           ))}

@@ -277,7 +277,7 @@ export function ResNetGraph({
             >
               <planeGeometry args={[2.1, 3.1]} />
               <meshBasicMaterial
-                color={isSelectedLayer ? '#C5FF55' : '#282D27'}
+                color={isSelectedLayer ? '#D97796' : '#422836'}
                 wireframe
                 transparent
                 opacity={isSelectedLayer ? 0.45 : 0.14}
@@ -305,7 +305,7 @@ export function ResNetGraph({
       {/* Feed-Forward Synapse Connections */}
       <lineSegments geometry={normalSynapseGeo}>
         <lineBasicMaterial
-          color="#858B80"
+          color="#BFAEB6"
           transparent
           opacity={selectedLayer !== null || selectedNeuron !== null ? 0.08 : 0.18}
           depthWrite={false}
@@ -327,7 +327,7 @@ export function ResNetGraph({
           {/* @ts-expect-error R3F line primitive conflicts with SVG line in React JSX types */}
           <line geometry={arc.geo as unknown as THREE.BufferGeometry}>
             <lineBasicMaterial
-              color={skipEnabled ? '#C5FF55' : '#282D27'}
+              color={skipEnabled ? '#D97796' : '#422836'}
               transparent
               opacity={skipEnabled ? 0.88 : 0.18}
             />
@@ -383,8 +383,8 @@ export function ResNetGraph({
             >
               <sphereGeometry args={[0.13, neuronSegments, neuronSegments]} />
               <meshStandardMaterial
-                color={isSelected ? '#C5FF55' : n.color}
-                emissive={isSelected ? '#C5FF55' : n.color}
+                color={isSelected ? '#D97796' : n.color}
+                emissive={isSelected ? '#D97796' : n.color}
                 emissiveIntensity={0.45}
                 roughness={0.22}
                 metalness={0.65}
@@ -413,7 +413,7 @@ export function ResNetGraph({
         raycast={() => null}
       >
         <sphereGeometry args={[0.048, 10, 10]} />
-        <meshBasicMaterial color="#C5FF55" />
+        <meshBasicMaterial color="#D97796" />
       </instancedMesh>
     </group>
   );

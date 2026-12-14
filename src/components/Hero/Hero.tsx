@@ -1,10 +1,11 @@
 import { lazy, useEffect, useRef } from 'react';
 import gsap from 'gsap';
-import { ArrowDown } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Github, Mail } from 'lucide-react';
 import { SceneFrame } from '@/components/SceneFrame/SceneFrame';
 import { ContourBackdrop } from '@/components/editorial/ContourBackdrop';
 import { Magnetic, ParallaxLayer, SplitReveal } from '@/components/ui/Motion';
 import { useUnbound } from '@/context/UnboundContext';
+import { site, socialHref } from '@/data/site';
 import { useFinePointer, usePrefersReducedMotion } from '@/hooks/useDevice';
 import type { HeroSceneProps } from '@/scenes/types';
 
@@ -113,6 +114,7 @@ export function Hero() {
   }, [loaded, reduced]);
 
   const interactiveSpotlight = fine && !reduced;
+  const verifiedSocials = site.socials.filter((s) => Boolean(socialHref(s)));
 
   return (
     <section
@@ -155,9 +157,21 @@ export function Hero() {
 
       {/* Visual-First Minimal Hero Overlay */}
       <div
-        className="pointer-events-none relative z-10 flex min-h-[100svh] flex-col justify-end section-pad pb-32 pt-24 sm:pb-12 lg:h-full"
+        className="pointer-events-none relative z-10 flex min-h-[100svh] flex-col justify-end section-pad pb-24 pt-24 sm:pb-12 lg:h-full"
       >
         <div>
+          <div
+            data-hero="fade"
+            className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-noir-ivory/80 sm:mb-4 sm:text-[11px]"
+          >
+            <span className="inline-flex items-center gap-2 border border-noir-wineLine/90 bg-noir-deep/75 px-2.5 py-1 text-noir-rose backdrop-blur-sm">
+              <span className="h-1.5 w-1.5 animate-pulseDot rounded-full bg-noir-rose" aria-hidden />
+              <span>{site.status}</span>
+            </span>
+            <span className="hidden text-noir-wineLine sm:inline" aria-hidden>/</span>
+            <span className="text-noir-secondary">AI / ML · SYSTEMS ENGINEERING</span>
+          </div>
+
           <h1
             id="hero-title"
             className="relative select-none font-display font-black uppercase leading-[0.82] tracking-tightest"
@@ -177,16 +191,16 @@ export function Hero() {
             </span>
           </h1>
 
-          <div className="mt-5 flex flex-col items-start gap-5 sm:mt-6 sm:gap-6">
+          <div className="mt-4 flex flex-col items-start gap-5 sm:mt-6 sm:gap-6">
             <SplitReveal
               as="p"
-              text="AI / ML · SOFTWARE ENGINEERING"
+              text="Arjun Dileep — engineering multimodal geospatial AI (SATQUERY AI · ISRO SIH26167) and deep learning architectures."
               manual
               lineTag="line"
-              className="font-mono text-[11px] uppercase tracking-[0.28em] text-noir-ivory/80 sm:text-xs"
+              className="max-w-xl font-sans text-sm leading-relaxed text-noir-ivory/85 sm:text-base"
             />
 
-            <div data-hero="fade" className="pointer-events-auto">
+            <div data-hero="fade" className="pointer-events-auto flex flex-wrap items-center gap-2.5 sm:gap-3">
               <Magnetic
                 onClick={() => scrollTo('projects')}
                 cursor="Explore"
@@ -199,6 +213,32 @@ export function Hero() {
                   aria-hidden
                 />
               </Magnetic>
+
+              {verifiedSocials.map((s) => {
+                const href = socialHref(s)!;
+                const isEmail = s.id === 'email';
+                const Icon = isEmail ? Mail : Github;
+                return (
+                  <Magnetic
+                    key={s.id}
+                    href={href}
+                    external={!isEmail}
+                    cursor={isEmail ? 'Email' : 'Code'}
+                    ariaLabel={isEmail ? `Email ${s.value}` : `${s.label} profile (opens in new tab)`}
+                    className="ub-cta-secondary group h-12 gap-2 px-4 font-mono text-xs uppercase tracking-[0.14em]"
+                  >
+                    <Icon size={14} className="text-noir-rose" aria-hidden />
+                    <span>{s.label}</span>
+                    {!isEmail && (
+                      <ArrowUpRight
+                        size={13}
+                        className="text-noir-secondary transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-noir-rose"
+                        aria-hidden
+                      />
+                    )}
+                  </Magnetic>
+                );
+              })}
             </div>
           </div>
         </div>

@@ -182,15 +182,15 @@ export default function NeuralNetwork({
         }}
         camera={{ position: [0, 1.4, 11.2], fov: 45 }}
       >
-        <color attach="background" args={['#080A08']} />
-        <fog attach="fog" args={['#080A08', 12, 32]} />
+        <color attach="background" args={['#100A0E']} />
+        <fog attach="fog" args={['#100A0E', 12, 32]} />
         <AdaptiveDpr pixelated />
 
         <ambientLight intensity={0.4} />
-        <directionalLight position={[6, 8, 8]} intensity={1.2} color="#F2F2EA" />
-        <directionalLight position={[-6, -4, -6]} intensity={0.5} color="#858B80" />
+        <directionalLight position={[6, 8, 8]} intensity={1.2} color="#F1E8E7" />
+        <directionalLight position={[-6, -4, -6]} intensity={0.5} color="#BFAEB6" />
 
-        {quality !== 'low' && <StudioEnvironment preset="acid" intensity={0.8} />}
+        {quality !== 'low' && <StudioEnvironment preset="rose" intensity={0.8} />}
 
         <ResNetGraph
           quality={quality}

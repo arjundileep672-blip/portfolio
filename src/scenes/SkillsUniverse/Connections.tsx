@@ -126,7 +126,7 @@ export default function Connections({
       {/* Category hub spokes */}
       <lineSegments geometry={spokeGeo}>
         <lineBasicMaterial
-          color="#858B80"
+          color="#BFAEB6"
           transparent
           opacity={0.14}
           depthWrite={false}
@@ -136,7 +136,7 @@ export default function Connections({
       {/* Normal lines */}
       <lineSegments geometry={normalGeo}>
         <lineBasicMaterial
-          color="#858B80"
+          color="#BFAEB6"
           transparent
           opacity={0.26}
           depthWrite={false}
@@ -146,7 +146,7 @@ export default function Connections({
       {/* Dimmed lines */}
       <lineSegments geometry={dimmedGeo}>
         <lineBasicMaterial
-          color="#282D27"
+          color="#422836"
           transparent
           opacity={0.07}
           depthWrite={false}
@@ -156,7 +156,7 @@ export default function Connections({
       {/* Highlighted active lines */}
       <lineSegments geometry={highlightedGeo}>
         <lineBasicMaterial
-          color="#C5FF55"
+          color="#D97796"
           transparent
           opacity={0.95}
           linewidth={2}
@@ -172,7 +172,7 @@ export default function Connections({
           raycast={() => null}
         >
           <sphereGeometry args={[0.028, 8, 8]} />
-          <meshBasicMaterial color="#C5FF55" transparent opacity={0.85} />
+          <meshBasicMaterial color="#D97796" transparent opacity={0.85} />
         </instancedMesh>
       )}
     </group>

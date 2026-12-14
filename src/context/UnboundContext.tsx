@@ -12,6 +12,8 @@ interface UnboundState {
   unleash: () => void;
   paletteOpen: boolean;
   setPaletteOpen: (v: boolean) => void;
+  terminalOpen: boolean;
+  setTerminalOpen: (v: boolean) => void;
   toast: (msg: string) => void;
   toastMsg: string | null;
   loaded: boolean;
@@ -27,6 +29,7 @@ export function UnboundProvider({ children }: { children: ReactNode }) {
   const [heroResetSignal, setHeroReset] = useState(0);
   const [secretSignal, setSecret] = useState(0);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [terminalOpen, setTerminalOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
   const toastTimer = useRef<number>();
@@ -43,13 +46,30 @@ export function UnboundProvider({ children }: { children: ReactNode }) {
     };
   }, [reduced]);
 
-  // Lock scroll while loading / palette is open.
+  // Lock scroll while loading / palette / console drawer is open.
   useEffect(() => {
-    const lock = !loaded || paletteOpen;
+    const lock = !loaded || paletteOpen || terminalOpen;
     if (lenis) (lock ? lenis.stop() : lenis.start());
     document.documentElement.style.overflow = lock ? 'hidden' : '';
     if (!lock) scheduleScrollRefresh(140);
-  }, [loaded, paletteOpen, lenis]);
+  }, [loaded, paletteOpen, terminalOpen, lenis]);
+
+  // Toggle console drawer with Ctrl+` / Cmd+` outside form fields.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && (e.key === '`' || e.code === 'Backquote')) {
+        const target = e.target as HTMLElement | null;
+        if (target && (target.tagName === 'TEXTAREA' || (target.tagName === 'INPUT' && target.id !== 'terminal-input'))) {
+          return;
+        }
+        e.preventDefault();
+        setPaletteOpen(false);
+        setTerminalOpen((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const scrollTo = useCallback(
     (id: string) => {
@@ -80,8 +100,8 @@ export function UnboundProvider({ children }: { children: ReactNode }) {
   }, [toast]);
 
   const value = useMemo(
-    () => ({ scrollTo, heroResetSignal, resetHero, secretSignal, unleash, paletteOpen, setPaletteOpen, toast, toastMsg, loaded, setLoaded, lenis }),
-    [scrollTo, heroResetSignal, resetHero, secretSignal, unleash, paletteOpen, toast, toastMsg, loaded, lenis],
+    () => ({ scrollTo, heroResetSignal, resetHero, secretSignal, unleash, paletteOpen, setPaletteOpen, terminalOpen, setTerminalOpen, toast, toastMsg, loaded, setLoaded, lenis }),
+    [scrollTo, heroResetSignal, resetHero, secretSignal, unleash, paletteOpen, terminalOpen, toast, toastMsg, loaded, lenis],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -164,7 +164,7 @@ export function ExplainabilityLayer({
                 }}
                 className={`absolute border text-left transition-all ${
                   isSelected
-                    ? 'border-acid bg-acid/20 shadow-[0_0_12px_rgba(197,255,85,0.35)]'
+                    ? 'border-acid bg-acid/20 shadow-[0_0_12px_rgba(217,119,150,0.38)]'
                     : 'border-bone/60 bg-ink/30 hover:border-acid'
                 }`}
                 aria-label={`Inspect illustrative evidence region ${box.label}`}

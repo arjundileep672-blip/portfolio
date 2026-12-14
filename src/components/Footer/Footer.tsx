@@ -8,7 +8,7 @@ import { navItems, site, socialHref } from '@/data/site';
 import { useUnbound } from '@/context/UnboundContext';
 
 export function Footer() {
-  const { scrollTo } = useUnbound();
+  const { scrollTo, setTerminalOpen } = useUnbound();
   const year = new Date().getFullYear();
 
   const footerRef = useRef<HTMLElement>(null);
@@ -16,12 +16,6 @@ export function Footer() {
   const glowRef = useRef<HTMLDivElement>(null);
 
   useFooterReveal(footerRef, wordmarkRef, glowRef);
-
-  const sections = [
-    ...navItems,
-    { id: 'journey', label: 'Trajectory' },
-    { id: 'terminal', label: 'Console' },
-  ];
 
   const directLinks = site.socials.filter((s) => Boolean(socialHref(s)));
 
@@ -61,7 +55,7 @@ export function Footer() {
           </div>
 
           <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2">
-            {sections.map((n) => (
+            {navItems.map((n) => (
               <a
                 key={n.id}
                 href={`#${n.id}`}
@@ -74,6 +68,14 @@ export function Footer() {
                 {n.label}
               </a>
             ))}
+            <button
+              type="button"
+              onClick={() => setTerminalOpen(true)}
+              className="link-underline font-mono text-[11px] uppercase tracking-[0.16em] text-noir-ivory/75 hover:text-noir-rose"
+              data-cursor="Console"
+            >
+              Console
+            </button>
           </nav>
 
           <div className="flex flex-wrap items-center gap-4">

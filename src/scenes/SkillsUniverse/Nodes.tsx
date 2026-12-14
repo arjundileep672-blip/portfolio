@@ -236,7 +236,7 @@ function SingleSkillNode({
   };
 
   const emissiveColor = isSelected
-    ? '#C5FF55'
+    ? '#D97796'
     : isRelated
     ? data.category.color
     : data.category.color;
@@ -294,7 +294,7 @@ function SingleSkillNode({
         <mesh ref={haloRef} raycast={() => null}>
           <ringGeometry args={[0.22, 0.26, 32]} />
           <meshBasicMaterial
-            color="#C5FF55"
+            color="#D97796"
             transparent
             opacity={isSelected ? 0.85 : 0.5}
             side={THREE.DoubleSide}

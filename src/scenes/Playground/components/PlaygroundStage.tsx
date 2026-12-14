@@ -121,7 +121,7 @@ export function PlaygroundStage({
       uTime: { value: 0 },
       uDeform: { value: 0 },
       uLightIntensity: { value: 1 },
-      uAccentColor: { value: new THREE.Color('#C5FF55') },
+      uAccentColor: { value: new THREE.Color('#D97796') },
     }),
     []
   );
@@ -158,11 +158,13 @@ export function PlaygroundStage({
     shaderUniforms.uDeform.value = deformation + s.clickPulse * 0.4;
     shaderUniforms.uLightIntensity.value = lightingIntensity;
     shaderUniforms.uAccentColor.value.set(
-      lightingPreset === 'acid'
+      lightingPreset === 'rose'
+        ? '#D97796'
+        : lightingPreset === 'acid'
         ? '#C5FF55'
         : lightingPreset === 'studio'
         ? '#9FD4FF'
-        : '#F2F2EA'
+        : '#F1E8E7'
     );
 
     if (groupRef.current) {
@@ -257,11 +259,13 @@ export function PlaygroundStage({
   };
 
   const accentHex =
-    lightingPreset === 'acid'
+    lightingPreset === 'rose'
+      ? '#D97796'
+      : lightingPreset === 'acid'
       ? '#C5FF55'
       : lightingPreset === 'studio'
       ? '#9FD4FF'
-      : '#F2F2EA';
+      : '#F1E8E7';
 
   const visibleParticleCount = Math.floor((particleDensity / 100) * maxParticles);
 
@@ -270,7 +274,7 @@ export function PlaygroundStage({
       case 'metallic':
         return (
           <meshPhysicalMaterial
-            color="#181C17"
+            color="#1C1018"
             metalness={0.94}
             roughness={0.14}
             clearcoat={1.0}

@@ -184,9 +184,9 @@ export const heroFragmentShader = /* glsl */ `
   vec3 thinFilmIridescence(float cosTheta, float thickness) {
     vec3 phase = vec3(thickness * cosTheta * 6.28318) + vec3(0.0, 2.094, 4.188);
     vec3 wave = 0.5 + 0.5 * cos(phase);
-    vec3 colA = vec3(0.773, 1.0, 0.333);   // Acid (#C5FF55)
-    vec3 colB = vec3(0.624, 0.831, 1.0);   // Ice (#9FD4FF)
-    vec3 colC = vec3(0.718, 0.612, 1.0);   // Violet (#B79CFF)
+    vec3 colA = vec3(0.851, 0.467, 0.588);   // Rose (#D97796)
+    vec3 colB = vec3(0.624, 0.831, 1.0);     // Ice (#9FD4FF)
+    vec3 colC = vec3(0.718, 0.612, 1.0);     // Violet (#B79CFF)
     return mix(mix(colA, colB, wave.x), colC, wave.y * 0.5);
   }
 
@@ -198,9 +198,9 @@ export const heroFragmentShader = /* glsl */ `
     float sideStrip = smoothstep(0.62, 0.96, abs(R.x)) * (1.0 - abs(R.y));
     float diagBand = smoothstep(0.72, 0.95, sin(R.x * 4.5 + R.y * 3.5));
 
-    vec3 env = vec3(0.02, 0.026, 0.022);
-    env += vec3(0.95, 0.96, 0.93) * (topSoftbox * 0.95 + horizon * 0.55 + diagBand * 0.22);
-    env += vec3(0.773, 1.0, 0.333) * (sideStrip * 0.48);
+    vec3 env = vec3(0.032, 0.018, 0.026);
+    env += vec3(0.945, 0.910, 0.906) * (topSoftbox * 0.95 + horizon * 0.55 + diagBand * 0.22);
+    env += vec3(0.851, 0.467, 0.588) * (sideStrip * 0.48);
     env += vec3(0.624, 0.831, 1.0) * smoothstep(0.4, 0.95, -R.y) * 0.32;
     return env;
   }
@@ -229,10 +229,10 @@ export const heroFragmentShader = /* glsl */ `
     float spec2 = pow(max(dot(N, H2), 0.0), 64.0) * 0.7;
     float spec3 = pow(max(dot(N, H3), 0.0), 80.0) * 0.85;
 
-    // Deep obsidian core & liquid chrome reflection
-    vec3 obsidianCore = vec3(0.018, 0.022, 0.019);
-    vec3 boneLight = vec3(0.96, 0.96, 0.93);
-    vec3 acidColor = vec3(0.773, 1.0, 0.333);
+    // Deep burgundy obsidian core & liquid chrome reflection
+    vec3 obsidianCore = vec3(0.028, 0.015, 0.022);
+    vec3 boneLight = vec3(0.945, 0.910, 0.906);
+    vec3 acidColor = vec3(0.851, 0.467, 0.588);
 
     float valleyOcclusion = smoothstep(-0.26, 0.28, vDisplacement);
     vec3 envRefl = sampleStudioEnv(R);

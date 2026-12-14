@@ -41,13 +41,13 @@
     --panel-border: var(--noir-line);
     --panel-bg: rgba(16, 10, 14, 0.95);
 
-    /* Simulation darkroom tokens (strictly preserved for src/scenes/**) */
-    --ink: #080a08;
-    --ink-2: #111411;
-    --bone: #f2f2ea;
-    --acid: #c5ff55;
-    --muted: #858b80;
-    --line: #282d27;
+    /* Simulation darkroom tokens (seamless Burgundy Noir + Rose) */
+    --ink: #100a0e;
+    --ink-2: #1c1018;
+    --bone: #f1e8e7;
+    --acid: #d97796;
+    --muted: #bfaeb6;
+    --line: #422836;
     color-scheme: dark;
   }
 
@@ -262,26 +262,26 @@
     --panel-bg: rgba(16, 10, 14, 0.95);
   }
 
-  /* STRICT DARKROOM ISOLATION: Preserve original #080A08 / #C5FF55 / #F2F2EA UI inside all 5 WebGL simulations */
+  /* SEAMLESS BURGUNDY DARKROOM: Harmonize HUD controls & focus states inside all WebGL simulations */
   [data-scene-frame] {
-    --btn-border: var(--line);
-    --btn-bg: rgba(8, 10, 8, 0.85);
-    --btn-fg: var(--bone);
-    --btn-hover-border: rgba(242, 242, 234, 0.5);
-    --btn-hover-fg: var(--bone);
-    --btn-active-border: var(--acid);
-    --btn-active-bg: var(--acid);
-    --btn-active-fg: var(--ink);
-    --label-fg: var(--muted);
-    --panel-border: var(--line);
-    --panel-bg: rgba(17, 20, 17, 0.95);
+    --btn-border: var(--noir-line);
+    --btn-bg: rgba(16, 10, 14, 0.88);
+    --btn-fg: var(--noir-ivory);
+    --btn-hover-border: rgba(233, 163, 184, 0.72);
+    --btn-hover-fg: var(--noir-rose-hover);
+    --btn-active-border: var(--noir-rose);
+    --btn-active-bg: var(--noir-rose);
+    --btn-active-fg: var(--noir-deep);
+    --label-fg: var(--noir-secondary);
+    --panel-border: var(--noir-line);
+    --panel-bg: rgba(22, 13, 19, 0.95);
   }
   [data-scene-frame] ::selection {
-    background: var(--acid);
-    color: var(--ink);
+    background: var(--noir-rose);
+    color: var(--noir-deep);
   }
   [data-scene-frame] :focus-visible {
-    outline: 2px solid var(--acid);
+    outline: 2px solid var(--noir-rose);
     outline-offset: 2px;
   }
 
@@ -401,11 +401,10 @@
   .grain::after { animation: none; }
   /* Static high-contrast atmospheric stops when motion transitions are disabled */
   #home { background-color: #160d13; }
-  #skills { background-color: #1b0f17; }
+  #about { background-color: #f1e8e7; }
   #projects { background-color: #321b28; }
   #research { background-color: #1e1019; }
   #experiments { background-color: #160d13; }
-  #terminal { background-color: #140b11; }
+  #skills { background-color: #1b0f17; }
   #contact, #site-footer { background-color: #100a0e; }
-  #about, #journey { background-color: #f1e8e7; }
 }

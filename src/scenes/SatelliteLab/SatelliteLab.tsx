@@ -220,12 +220,12 @@ export default function SatelliteLab({
         }}
         camera={{ position: [0, 1.85, 5.4], fov: 45 }}
       >
-        <color attach="background" args={['#080A08']} />
-        <fog attach="fog" args={['#080A08', 8.5, 22]} />
+        <color attach="background" args={['#100A0E']} />
+        <fog attach="fog" args={['#100A0E', 8.5, 22]} />
         <AdaptiveDpr pixelated />
 
         <ambientLight intensity={0.45} />
-        <directionalLight position={[6, 5, 5]} intensity={1.35} color="#F2F2EA" />
+        <directionalLight position={[6, 5, 5]} intensity={1.35} color="#F1E8E7" />
         <directionalLight position={[-5, -3, -4]} intensity={0.4} color="#9FD4FF" />
 
         {quality !== 'low' && <StudioEnvironment preset="studio" intensity={0.65} />}

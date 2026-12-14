@@ -5,6 +5,19 @@ import { scheduleScrollRefresh } from '@/animations/scrollConfig';
 import { ContourBackdrop } from '@/components/editorial/ContourBackdrop';
 import { ParallaxLayer, SectionRule, SectionTag, SplitReveal } from '@/components/ui/Motion';
 
+import { milestones, type Milestone } from '@/data/timeline';
+
+type FilterState = 'all' | Milestone['state'];
+
+const TRAJECTORY_FILTERS: { id: FilterState; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'done', label: 'Done' },
+  { id: 'now', label: 'Now' },
+  { id: 'next', label: 'Next' },
+];
+
+const stateLabel: Record<Milestone['state'], string> = { done: 'Done', now: 'Now', next: 'Next' };
+
 const interests = [
   { k: 'Artificial Intelligence', note: 'Perception, reasoning & autonomous action.' },
   { k: 'Machine Learning', note: 'Statistical structure beneath high-dimensional data.' },
@@ -24,10 +37,18 @@ const principles = [
 export function About() {
   const [expanded, setExpanded] = useState(false);
   const [active, setActive] = useState(0);
+  const [filter, setFilter] = useState<FilterState>('all');
 
   useEffect(() => {
     scheduleScrollRefresh(480);
   }, [expanded]);
+
+  useEffect(() => {
+    if (expanded) scheduleScrollRefresh(200);
+  }, [filter, expanded]);
+
+  const visibleMilestones =
+    filter === 'all' ? milestones : milestones.filter((m) => m.state === filter);
 
   return (
     <section
@@ -87,7 +108,7 @@ export function About() {
             className="ub-btn min-h-[44px] gap-3 px-4"
             data-cursor={expanded ? 'Close' : 'Open'}
           >
-            <span>Background &amp; Focus</span>
+            <span>Background &amp; Trajectory</span>
             <ChevronDown
               size={15}
               className={`transition-transform duration-300 ${expanded ? 'rotate-180' : ''}`}
@@ -181,6 +202,63 @@ export function About() {
                       <p className="mt-1.5 text-sm text-noir-ivoryMuted">{d}</p>
                     </div>
                   ))}
+                </div>
+
+                {/* Engineering Trajectory (folded from standalone Journey section) */}
+                <div className="mt-14 border-t border-noir-ivoryLine pt-10">
+                  <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                    <div>
+                      <p className="ub-label">Engineering Trajectory</p>
+                      <p className="mt-2 font-display text-xl font-medium tracking-[-0.02em] text-noir-text sm:text-2xl">
+                        Learning &amp; build progression
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter trajectory milestones">
+                      {TRAJECTORY_FILTERS.map((f) => (
+                        <button
+                          key={f.id}
+                          type="button"
+                          onClick={() => setFilter(f.id)}
+                          aria-pressed={filter === f.id}
+                          className="ub-btn !min-h-[36px] !px-3 !py-1 !text-[10px]"
+                        >
+                          {f.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <ol className="mt-6 grid gap-px border border-noir-ivoryLine bg-noir-ivoryLine sm:grid-cols-2">
+                    {visibleMilestones.map((m, i) => (
+                      <li
+                        key={m.id}
+                        className="flex flex-col justify-between gap-3 bg-[var(--ivory-bg,#F1E8E7)] p-5 sm:p-6"
+                      >
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-noir-ivoryMuted">
+                            {String(i + 1).padStart(2, '0')} · {m.category}
+                          </span>
+                          <span
+                            className={`border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider ${
+                              m.state === 'now'
+                                ? 'border-noir-text bg-noir-text text-noir-rose'
+                                : 'border-noir-ivoryLine text-noir-ivoryMuted'
+                            }`}
+                          >
+                            {stateLabel[m.state]}
+                          </span>
+                        </div>
+                        <div>
+                          <h3 className="font-display text-base font-medium tracking-[-0.02em] text-noir-text sm:text-lg">
+                            {m.title}
+                          </h3>
+                          <p className="mt-1.5 text-sm leading-relaxed text-noir-ivoryMuted">
+                            {m.description}
+                          </p>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
                 </div>
               </div>
             </motion.div>

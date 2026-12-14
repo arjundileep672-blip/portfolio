@@ -52,7 +52,7 @@ export function AgentPipeline({
       {/* Pipeline Spine Curve */}
       {/* @ts-expect-error R3F line primitive conflicts with SVG line in React JSX types */}
       <line geometry={lineGeo as unknown as THREE.BufferGeometry}>
-        <lineBasicMaterial color="#C5FF55" transparent opacity={0.45} />
+        <lineBasicMaterial color="#D97796" transparent opacity={0.45} />
       </line>
 
       {/* Animated Data / Reasoning Tokens Moving Along the Pipeline */}
@@ -65,7 +65,7 @@ export function AgentPipeline({
           raycast={() => null}
         >
           <sphereGeometry args={[0.055, 10, 10]} />
-          <meshBasicMaterial color="#C5FF55" />
+          <meshBasicMaterial color="#D97796" />
         </mesh>
       ))}
 
@@ -96,8 +96,8 @@ export function AgentPipeline({
             <mesh raycast={() => null}>
               <octahedronGeometry args={[selected ? 0.14 : 0.105, 0]} />
               <meshStandardMaterial
-                color={selected ? '#C5FF55' : '#F2F2EA'}
-                emissive={selected ? '#C5FF55' : '#9FD4FF'}
+                color={selected ? '#D97796' : '#F1E8E7'}
+                emissive={selected ? '#D97796' : '#9FD4FF'}
                 emissiveIntensity={selected ? 0.85 : 0.3}
                 metalness={0.75}
                 roughness={0.2}
@@ -108,7 +108,7 @@ export function AgentPipeline({
             <mesh raycast={() => null}>
               <boxGeometry args={[0.21, 0.21, 0.21]} />
               <meshBasicMaterial
-                color={selected ? '#C5FF55' : '#282D27'}
+                color={selected ? '#D97796' : '#422836'}
                 wireframe
                 transparent
                 opacity={selected ? 0.9 : 0.55}

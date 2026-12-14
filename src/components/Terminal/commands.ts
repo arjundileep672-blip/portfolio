@@ -117,7 +117,7 @@ export const commands: Record<string, CommandDef> = {
     description: 'Scroll to a section: goto <section>',
     run: (args, ctx) => {
       const id = (args[0] || '').toLowerCase();
-      const valid = ['home', 'about', 'skills', 'projects', 'research', 'experiments', 'journey', 'contact'];
+      const valid = ['home', 'about', 'projects', 'research', 'experiments', 'skills', 'contact'];
       if (!valid.includes(id)) return [L(`usage: goto <${valid.join('|')}>`, 'error')];
       ctx.goto(id);
       return [L(`→ navigating to #${id}`, 'muted')];

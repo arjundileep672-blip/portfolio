@@ -15,7 +15,7 @@ interface Action {
 }
 
 export function CommandPalette() {
-  const { paletteOpen, setPaletteOpen, scrollTo, resetHero, unleash } = useUnbound();
+  const { paletteOpen, setPaletteOpen, setTerminalOpen, scrollTo, resetHero, unleash } = useUnbound();
   const [q, setQ] = useState('');
   const [sel, setSel] = useState(0);
   const input = useRef<HTMLInputElement>(null);
@@ -48,10 +48,9 @@ export function CommandPalette() {
     const close = (fn: () => void) => () => { setPaletteOpen(false); setTimeout(fn, 60); };
     const a: Action[] = [
       ...navItems.map((n) => ({ id: `go-${n.id}`, label: `Go to ${n.label}`, group: 'Navigate', icon: <Hash size={14} />, run: close(() => scrollTo(n.id)) })),
-      { id: 'go-journey', label: 'Go to Engineering Journey', group: 'Navigate', icon: <Hash size={14} />, keywords: 'timeline', run: close(() => scrollTo('journey')) },
       {
-        id: 'terminal', label: 'Open System Terminal', group: 'Actions', icon: <TerminalSquare size={14} />, keywords: 'shell cli',
-        run: close(() => { scrollTo('terminal'); setTimeout(() => document.getElementById('terminal-input')?.focus({ preventScroll: true }), 900); }),
+        id: 'terminal', label: 'Open System Console', group: 'Actions', icon: <TerminalSquare size={14} />, keywords: 'terminal shell cli console',
+        run: close(() => setTerminalOpen(true)),
       },
       { id: 'reset', label: 'Reset hero sculpture', group: 'Actions', icon: <RotateCcw size={14} />, keywords: '3d camera', run: close(() => { scrollTo('home'); resetHero(); }) },
       { id: 'unleash', label: 'Unleash (secret)', group: 'Actions', icon: <Sparkles size={14} />, keywords: 'easter egg konami', run: close(() => { scrollTo('home'); setTimeout(unleash, 600); }) },
@@ -65,7 +64,7 @@ export function CommandPalette() {
       })),
     ];
     return a;
-  }, [scrollTo, resetHero, unleash, setPaletteOpen]);
+  }, [scrollTo, resetHero, unleash, setPaletteOpen, setTerminalOpen]);
 
   const filtered = useMemo(() => {
     const t = q.trim().toLowerCase();

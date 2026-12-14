@@ -4,8 +4,10 @@ import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import { scheduleScrollRefresh } from '@/animations/scrollConfig';
 import { ContourBackdrop } from '@/components/editorial/ContourBackdrop';
 import { SimulationPlate } from '@/components/editorial/SimulationPlate';
-import { ParallaxLayer, SectionTag, SplitReveal } from '@/components/ui/Motion';
+import { ProjectExhibit } from '@/components/Projects/ProjectExhibit';
+import { Magnetic, ParallaxLayer, SectionTag } from '@/components/ui/Motion';
 import { SceneFrame } from '@/components/SceneFrame/SceneFrame';
+import { useUnbound } from '@/context/UnboundContext';
 import { notebook, research, statusMeta, type ResearchEntry, type ResearchStatus } from '@/data/research';
 import type { NeuralNetworkProps, NeuronInfo } from '@/scenes/types';
 
@@ -31,7 +33,7 @@ export function StatusBadge({ status }: { status: ResearchStatus }) {
 /** SVG diagram of a residual block: y = F(x) + x (dark burgundy technical diagram). */
 function ResidualBlockDiagram() {
   return (
-    <figure className="border border-noir-line bg-noir-deep/75 p-5">
+    <figure className="border border-noir-wineLine/80 bg-noir-deep/75 p-5">
       <svg viewBox="0 0 360 250" className="h-auto w-full" role="img" aria-labelledby="rb-title rb-desc">
         <title id="rb-title">Residual block diagram</title>
         <desc id="rb-desc">
@@ -40,7 +42,7 @@ function ResidualBlockDiagram() {
         </desc>
         <defs>
           <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-            <path d="M0 0L10 5L0 10z" fill="#B69DA9" />
+            <path d="M0 0L10 5L0 10z" fill="#BFAEB6" />
           </marker>
           <marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
             <path d="M0 0L10 5L0 10z" fill="#D97796" />
@@ -48,22 +50,22 @@ function ResidualBlockDiagram() {
         </defs>
         <g fontFamily="JetBrains Mono, monospace" fontSize="11" fill="#F1E8E7">
           <text x="130" y="16">x</text>
-          <line x1="134" y1="22" x2="134" y2="44" stroke="#B69DA9" markerEnd="url(#ar)" />
-          <rect x="74" y="46" width="120" height="30" fill="#1E1019" stroke="#B69DA9" />
+          <line x1="134" y1="22" x2="134" y2="44" stroke="#BFAEB6" markerEnd="url(#ar)" />
+          <rect x="74" y="46" width="120" height="30" fill="#1E1019" stroke="#BFAEB6" />
           <text x="96" y="65">weight layer</text>
-          <line x1="134" y1="76" x2="134" y2="98" stroke="#B69DA9" markerEnd="url(#ar)" />
-          <text x="142" y="92" fill="#B69DA9">relu</text>
-          <rect x="74" y="100" width="120" height="30" fill="#1E1019" stroke="#B69DA9" />
+          <line x1="134" y1="76" x2="134" y2="98" stroke="#BFAEB6" markerEnd="url(#ar)" />
+          <text x="142" y="92" fill="#BFAEB6">relu</text>
+          <rect x="74" y="100" width="120" height="30" fill="#1E1019" stroke="#BFAEB6" />
           <text x="96" y="119">weight layer</text>
-          <line x1="134" y1="130" x2="134" y2="168" stroke="#B69DA9" markerEnd="url(#ar)" />
-          <text x="20" y="152" fill="#B69DA9">F(x)</text>
+          <line x1="134" y1="130" x2="134" y2="168" stroke="#BFAEB6" markerEnd="url(#ar)" />
+          <text x="20" y="152" fill="#BFAEB6">F(x)</text>
           <circle cx="134" cy="182" r="13" fill="#100A0E" stroke="#D97796" strokeWidth="1.4" />
           <text x="129" y="186" fill="#D97796" fontWeight="600">+</text>
           <path d="M134 30 H290 V182 H150" fill="none" stroke="#D97796" strokeWidth="1.4" strokeDasharray="4 4" markerEnd="url(#arA)" />
           <text x="226" y="110" fill="#D97796" fontWeight="600">identity</text>
           <text x="226" y="124" fill="#D97796" fontWeight="600">x</text>
-          <line x1="134" y1="195" x2="134" y2="222" stroke="#B69DA9" markerEnd="url(#ar)" />
-          <text x="142" y="214" fill="#B69DA9">relu</text>
+          <line x1="134" y1="195" x2="134" y2="222" stroke="#BFAEB6" markerEnd="url(#ar)" />
+          <text x="142" y="214" fill="#BFAEB6">relu</text>
           <text x="100" y="242" fontWeight="600">F(x) + x</text>
         </g>
       </svg>
@@ -95,10 +97,10 @@ const List = ({ title, items }: { title: string; items: string[] }) => (
 
 function ResearchDossier({ r }: { r: ResearchEntry }) {
   return (
-    <div id={`rp-${r.id}`} className="border-t border-noir-line pt-10">
-      <div className="grid gap-10 pb-8 lg:grid-cols-12">
+    <div id={`rp-${r.id}`} className="border-y border-noir-wineLine py-10">
+      <div className="grid gap-10 lg:grid-cols-12">
         <div className="space-y-7 lg:col-span-7">
-          <dl className="grid gap-x-8 gap-y-3 border border-noir-line bg-noir-deep/70 p-5 sm:grid-cols-[auto_1fr]">
+          <dl className="grid gap-x-8 gap-y-3 border border-noir-wineLine bg-noir-deep/75 p-5 sm:grid-cols-[auto_1fr]">
             <dt className="ub-label">Authors</dt>
             <dd className="text-[15px] text-noir-ivory">{r.authors}</dd>
             <dt className="ub-label">Published</dt>
@@ -142,6 +144,7 @@ function ResearchDossier({ r }: { r: ResearchEntry }) {
 }
 
 export function Research() {
+  const { scrollTo } = useUnbound();
   const [open, setOpen] = useState<string | null>(null);
   const [neuron, setNeuron] = useState<NeuronInfo | null>(null);
   const [openNoteId, setOpenNoteId] = useState<string | null>(null);
@@ -153,12 +156,88 @@ export function Research() {
   const primary = research[0];
   const isDossierOpen = primary ? open === primary.id : false;
 
+  const primaryStage = primary ? (
+    <>
+      <SimulationPlate
+        plate="002"
+        title="RESNET SIGNAL TOPOLOGY"
+        spec="WEBGL2 · RESIDUAL SKIP GRAPH · F(X) + X"
+        hint="DRAG TO ORBIT · CLICK NEURONS · FIRE SIGNAL"
+      >
+        <SceneFrame<NeuralNetworkProps>
+          scene={NeuralNetwork}
+          sceneProps={{ onNeuronSelect: setNeuron }}
+          label="Neural network"
+          description="A 3D neural network with layers of neurons, synapse lines and residual skip connections. Signals propagate through the layers. Controls allow play, pause, reset, speed and layer selection."
+          fallback={
+            <div className="absolute inset-0 flex items-center justify-center bg-noir-deep p-8 text-noir-ivory">
+              <div className="w-full max-w-md">
+                <ResidualBlockDiagram />
+              </div>
+            </div>
+          }
+          className="h-[70svh] min-h-[500px] border border-line bg-ink sm:h-[76svh] lg:h-[78svh] lg:min-h-[580px] xl:h-[82svh] xl:min-h-[620px]"
+        />
+      </SimulationPlate>
+      <p className="sr-only" aria-live="polite">
+        {neuron ? `Selected neuron ${neuron.neuronIndex} in ${neuron.layerName}` : ''}
+      </p>
+    </>
+  ) : null;
+
+  const primaryActions = primary ? (
+    <>
+      {primary.reference && (
+        <Magnetic
+          href={primary.reference.href}
+          external
+          cursor="Paper"
+          className="ub-cta-primary h-11 w-full justify-center gap-2 px-4 font-mono text-xs font-semibold uppercase tracking-[0.14em] sm:w-auto lg:w-full"
+        >
+          <span>View Paper · {primary.reference.label}</span>
+          <ArrowUpRight size={14} aria-hidden />
+        </Magnetic>
+      )}
+      <button
+        type="button"
+        onClick={() => setOpen(isDossierOpen ? null : primary.id)}
+        aria-expanded={isDossierOpen}
+        aria-controls={`rp-${primary.id}`}
+        className="ub-btn min-h-[44px] w-full justify-between gap-2 px-4 sm:w-auto lg:w-full"
+        data-cursor={isDossierOpen ? 'Close' : 'Dossier'}
+      >
+        <span>Paper Dossier</span>
+        <ChevronDown
+          size={15}
+          className={`transition-transform duration-300 ${isDossierOpen ? 'rotate-180 text-noir-rose' : ''}`}
+          aria-hidden
+        />
+      </button>
+    </>
+  ) : null;
+
+  const primaryDossier = primary ? (
+    <AnimatePresence initial={false}>
+      {isDossierOpen && (
+        <motion.div
+          initial={{ height: 0, opacity: 0 }}
+          animate={{ height: 'auto', opacity: 1 }}
+          exit={{ height: 0, opacity: 0 }}
+          transition={{ duration: 0.45, ease: [0.2, 0.7, 0.2, 1] }}
+          className="overflow-hidden"
+        >
+          <ResearchDossier r={primary} />
+        </motion.div>
+      )}
+    </AnimatePresence>
+  ) : null;
+
   return (
     <section
       id="research"
       data-surface="dark"
       aria-labelledby="research-title"
-      className="relative overflow-hidden border-t border-noir-line bg-transparent py-20 text-noir-ivory outline-none sm:py-28"
+      className="relative overflow-hidden border-t border-noir-wineLine/80 bg-transparent py-20 text-noir-ivory outline-none sm:py-28"
     >
       <ParallaxLayer layer="bg" bleed className="pointer-events-none absolute inset-0">
         <ContourBackdrop variant="dark" seed={5} density="sparse" className="opacity-45" />
@@ -166,121 +245,48 @@ export function Research() {
 
       <ParallaxLayer
         layer="fg"
-        className="pointer-events-none absolute left-[44%] top-12 hidden select-none lg:block"
+        className="pointer-events-none absolute right-[4vw] top-8 hidden select-none lg:block"
       >
-        <span className="font-mono text-[7rem] font-bold leading-none tracking-tightest text-outline opacity-25">
+        <span className="font-mono text-[6.5rem] font-bold leading-none tracking-tightest text-outline opacity-25">
           F(x)+x
         </span>
       </ParallaxLayer>
 
-      <div className="section-pad relative z-10">
-        <SectionTag index="04" label="Research" />
-
-        {primary && (
-          <div className="mt-8 grid gap-8 lg:grid-cols-12 lg:items-end">
-            <div className="lg:col-span-7">
-              <SplitReveal
-                id="research-title"
-                text={`${primary.shortTitle}.`}
-                className="display-lg text-noir-ivory"
-              />
-              <p className="mt-3 font-mono text-xs uppercase tracking-[0.16em] text-noir-muted">
-                {primary.title}
-              </p>
-              <p className="mt-3 max-w-xl text-base leading-snug text-noir-ivory/85 sm:text-lg">
-                Studying identity skip connections that unlock 100+ layer gradient flow.
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-4 lg:col-span-5 lg:items-end">
-              {primary.formula && (
-                <div className="w-full border-l-2 border-noir-rose bg-noir-deep px-4 py-3 font-mono text-lg text-noir-rose sm:w-auto sm:px-5 sm:text-xl">
-                  {primary.formula}
-                </div>
-              )}
-
-              <div className="flex flex-wrap items-center gap-2.5 lg:justify-end">
-                <StatusBadge status={primary.status} />
-                {primary.reference && (
-                  <a
-                    href={primary.reference.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="ub-btn min-h-[40px] gap-1.5 px-3"
-                  >
-                    <span>{primary.reference.label}</span>
-                    <ArrowUpRight size={13} aria-hidden />
-                  </a>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setOpen(isDossierOpen ? null : primary.id)}
-                  aria-expanded={isDossierOpen}
-                  aria-controls={`rp-${primary.id}`}
-                  className="ub-btn min-h-[40px] gap-2 px-4"
-                  data-cursor={isDossierOpen ? 'Close' : 'Paper'}
-                >
-                  <span>Paper Dossier</span>
-                  <ChevronDown
-                    size={15}
-                    className={`transition-transform duration-300 ${isDossierOpen ? 'rotate-180 text-noir-rose' : ''}`}
-                    aria-hidden
-                  />
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        <AnimatePresence initial={false}>
-          {primary && isDossierOpen && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.45, ease: [0.2, 0.7, 0.2, 1] }}
-              className="mt-10 overflow-hidden"
-            >
-              <ResearchDossier r={primary} />
-            </motion.div>
-          )}
-        </AnimatePresence>
+      <div className="section-pad relative z-10 mb-8">
+        <SectionTag index="04" label="Research" annotation="EXHIBIT 002 / 003 · DEEP LEARNING" />
       </div>
 
-      {/* Immediate Recessed Darkroom 3D Centerpiece — Neural Network Simulation */}
-      <div className="section-pad relative z-10 mt-10">
-        <SimulationPlate
-          plate="04"
-          title="RESNET SIGNAL TOPOLOGY"
-          spec="WEBGL2 · RESIDUAL SKIP GRAPH · F(X) + X"
-        >
-          <SceneFrame<NeuralNetworkProps>
-            scene={NeuralNetwork}
-            sceneProps={{ onNeuronSelect: setNeuron }}
-            label="Neural network"
-            description="A 3D neural network with layers of neurons, synapse lines and residual skip connections. Signals propagate through the layers. Controls allow play, pause, reset, speed and layer selection."
-            fallback={
-              <div className="absolute inset-0 flex items-center justify-center bg-noir-deep p-8 text-noir-ivory">
-                <div className="w-full max-w-md">
-                  <ResidualBlockDiagram />
-                </div>
-              </div>
-            }
-            className="h-[76svh] min-h-[520px] border border-line bg-ink sm:h-[84svh] sm:min-h-[600px]"
-          />
-        </SimulationPlate>
-        <p className="sr-only" aria-live="polite">
-          {neuron ? `Selected neuron ${neuron.neuronIndex} in ${neuron.layerName}` : ''}
-        </p>
-      </div>
+      {primary && (
+        <ProjectExhibit
+          exhibitNumber="002"
+          totalExhibits="003"
+          eyebrow="EXHIBIT 002"
+          title={`${primary.shortTitle}.`}
+          titleId="research-title"
+          titleAs="h2"
+          subtitle={primary.title}
+          statusBadge={<StatusBadge status={primary.status} />}
+          oneLiner="Identity skip connections unlocking 100+ layer gradient flow."
+          formula={primary.formula}
+          techLabels={['Deep Learning', 'CVPR 2016', 'Residual Blocks']}
+          actions={primaryActions}
+          stage={primaryStage}
+          dossier={primaryDossier}
+          prevExhibit={{ index: '001', label: 'SATQUERY AI', targetId: 'projects' }}
+          nextExhibit={{ index: '003', label: 'Shader Lab', targetId: 'experiments' }}
+          onNavigate={scrollTo}
+          layout="stage-left"
+          className="relative z-10"
+        />
+      )}
 
       {/* Additional research entries if added later */}
       {research.length > 1 && (
-        <div className="section-pad relative z-10 mt-12 border-t border-noir-line">
+        <div className="section-pad relative z-10 mt-12 border-t border-noir-wineLine">
           {research.slice(1).map((r) => {
             const isOpen = open === r.id;
             return (
-              <div key={r.id} className="border-b border-noir-line py-6">
+              <div key={r.id} className="border-b border-noir-wineLine py-6">
                 <button
                   type="button"
                   onClick={() => setOpen(isOpen ? null : r.id)}
@@ -313,12 +319,12 @@ export function Research() {
       <div className="section-pad relative z-10 mt-14">
         <div className="mb-4 flex items-center justify-between gap-4">
           <p className="ub-label">Lab notes — tap to read</p>
-          <span className="hidden font-mono text-[10px] uppercase tracking-[0.16em] text-noir-muted sm:inline">
+          <span className="hidden font-mono text-[10px] uppercase tracking-[0.16em] text-noir-secondary sm:inline">
             Learning records · no unverified results
           </span>
         </div>
 
-        <ul className="grid grid-cols-1 gap-px border border-noir-line bg-noir-line sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid grid-cols-1 gap-px border border-noir-wineLine bg-noir-wineLine sm:grid-cols-2 lg:grid-cols-4">
           {notebook.map((n) => {
             const isNoteOpen = openNoteId === n.id;
             return (
@@ -327,7 +333,7 @@ export function Research() {
                   type="button"
                   onClick={() => setOpenNoteId(isNoteOpen ? null : n.id)}
                   aria-expanded={isNoteOpen}
-                  className="flex h-full w-full flex-col justify-between p-5 text-left transition-colors hover:bg-noir-burgundy/80"
+                  className="flex h-full w-full flex-col justify-between p-5 text-left transition-colors hover:bg-noir-elevated/45"
                   data-cursor={isNoteOpen ? 'Close' : 'Read'}
                 >
                   <div>
@@ -335,7 +341,7 @@ export function Research() {
                       <span className="ub-label !text-noir-rose">{n.kind}</span>
                       <ChevronDown
                         size={14}
-                        className={`shrink-0 text-noir-muted transition-transform duration-300 ${
+                        className={`shrink-0 text-noir-secondary transition-transform duration-300 ${
                           isNoteOpen ? 'rotate-180 text-noir-ivory' : ''
                         }`}
                         aria-hidden
@@ -348,7 +354,7 @@ export function Research() {
 
                   <div>
                     {n.snippet && (
-                      <pre className="mt-4 overflow-x-auto border border-noir-line bg-noir-bg px-3 py-2 font-mono text-[11px] text-noir-rose">
+                      <pre className="mt-4 overflow-x-auto border border-noir-wineLine bg-noir-bg px-3 py-2 font-mono text-[11px] text-noir-rose">
                         {n.snippet}
                       </pre>
                     )}

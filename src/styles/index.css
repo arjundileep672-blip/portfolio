@@ -13,14 +13,17 @@
     --noir-bg: #160d13;
     --noir-plum: #1b0f17;
     --noir-wine: #321b28;
+    --noir-elevated: #422b38;
     --noir-burgundy: #1e1019;
     --noir-deep: #100a0e;
     --noir-ivory: #f1e8e7;
     --noir-ivory-2: #e6d9d8;
     --noir-rose: #d97796;
+    --noir-rose-hover: #e9a3b8;
     --noir-rose-deep: #8c3051;
     --noir-text: #24141d;
-    --noir-muted: #b69da9;
+    --noir-secondary: #bfaeb6;
+    --noir-muted: #bfaeb6;
     --noir-ivory-muted: #634857;
     --noir-line: #422836;
     --noir-ivory-line: #d1bec5;
@@ -29,12 +32,12 @@
     --btn-border: var(--noir-line);
     --btn-bg: rgba(16, 10, 14, 0.85);
     --btn-fg: var(--noir-ivory);
-    --btn-hover-border: rgba(217, 119, 150, 0.65);
-    --btn-hover-fg: var(--noir-rose);
+    --btn-hover-border: rgba(233, 163, 184, 0.72);
+    --btn-hover-fg: var(--noir-rose-hover);
     --btn-active-border: var(--noir-rose);
     --btn-active-bg: var(--noir-rose);
     --btn-active-fg: var(--noir-deep);
-    --label-fg: var(--noir-muted);
+    --label-fg: var(--noir-secondary);
     --panel-border: var(--noir-line);
     --panel-bg: rgba(16, 10, 14, 0.95);
 
@@ -198,8 +201,8 @@
     z-index: 0;
   }
   .ub-cta-primary:hover {
-    color: var(--noir-rose);
-    border-color: var(--noir-rose);
+    color: var(--noir-rose-hover);
+    border-color: var(--noir-rose-hover);
   }
   .ub-cta-primary:hover::before {
     transform: translateY(0%);
@@ -221,9 +224,9 @@
       background-color 0.3s ease;
   }
   .ub-cta-secondary:hover {
-    border-color: var(--noir-rose);
-    color: var(--noir-rose);
-    background: #1b0f17;
+    border-color: var(--noir-rose-hover);
+    color: var(--noir-rose-hover);
+    background: var(--noir-elevated);
   }
 
   /* Warm Ivory light editorial surface scoping */
@@ -249,12 +252,12 @@
     --btn-border: var(--noir-line);
     --btn-bg: rgba(16, 10, 14, 0.85);
     --btn-fg: var(--noir-ivory);
-    --btn-hover-border: rgba(217, 119, 150, 0.65);
-    --btn-hover-fg: var(--noir-rose);
+    --btn-hover-border: rgba(233, 163, 184, 0.72);
+    --btn-hover-fg: var(--noir-rose-hover);
     --btn-active-border: var(--noir-rose);
     --btn-active-bg: var(--noir-rose);
     --btn-active-fg: var(--noir-deep);
-    --label-fg: var(--noir-muted);
+    --label-fg: var(--noir-secondary);
     --panel-border: var(--noir-line);
     --panel-bg: rgba(16, 10, 14, 0.95);
   }

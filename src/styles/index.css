@@ -28,6 +28,15 @@
     --noir-line: #422836;
     --noir-ivory-line: #d1bec5;
 
+    /* Floating Editorial Collage aliases */
+    --gallery-bg: #160d13;
+    --gallery-bg-deep: #100a0e;
+    --gallery-surface: #321b28;
+    --gallery-text: #f1e8e7;
+    --gallery-muted: #bfaeb6;
+    --gallery-accent: #d97796;
+    --gallery-accent-hover: #e9a3b8;
+
     /* Surface-scoped UI component tokens (Burgundy Noir default) */
     --btn-border: var(--noir-line);
     --btn-bg: rgba(16, 10, 14, 0.85);

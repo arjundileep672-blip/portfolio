@@ -1,21 +1,23 @@
 export type GalleryExhibitId = 'satquery-ai' | 'wire' | 'resnet' | 'shader-lab';
 
 export interface SpatialPlacement {
-  /** Percentage offsets relative to the centered spatial stage */
-  x: number;
-  y: number;
+  /** Percentage offsets from the center of the open spatial canvas */
+  xPct: number;
+  yPct: number;
   /** Subtle depth offset (px) for CSS 3D perspective */
   z: number;
   /** Restrained 3D tilt (degrees) */
   rotateY: number;
   rotateX: number;
-  /** Panel width on desktop (px) */
-  width: number;
+  /** Responsive desktop CSS width expression (dominant vs secondary vs supporting) */
+  widthCss: string;
   /** Aspect ratio CSS value */
   aspect: string;
-  /** Low-amplitude floating motion (px, 3-8 range) */
+  /** Mobile horizontal strip width classes */
+  mobileWidthClass: string;
+  /** Low-amplitude floating motion (px, 3-7 range) */
   floatAmp: number;
-  /** Distinct phase & duration so panels never bob in unison */
+  /** Distinct phase & duration so artworks never bob in unison */
   floatDuration: number;
   floatDelay: number;
 }
@@ -31,8 +33,6 @@ export interface GalleryExhibitItem {
   oneLiner: string;
   tech: readonly string[];
   route: string;
-  accentNote: string;
-  hint: string;
   placement: SpatialPlacement;
 }
 
@@ -48,18 +48,17 @@ export const GALLERY_EXHIBITS: GalleryExhibitItem[] = [
     oneLiner: 'Interactive Optical & SAR satellite VQA with a 10-stage multi-agent pipeline.',
     tech: ['Optical & SAR', 'Multimodal VQA', 'FastAPI', 'Multi-Agent'],
     route: '/projects/satquery-ai',
-    accentNote: 'ISRO SIH26167',
-    hint: 'WebGL Globe · VQA Trace',
     placement: {
-      x: -255,
-      y: -190,
-      z: 36,
-      rotateY: 4,
-      rotateX: 1.5,
-      width: 390,
-      aspect: '16 / 9',
-      floatAmp: 5,
-      floatDuration: 7.4,
+      xPct: -21,
+      yPct: -21,
+      z: 32,
+      rotateY: 3.5,
+      rotateX: 1.2,
+      widthCss: 'clamp(320px, 38vw, 540px)',
+      aspect: '16 / 10',
+      mobileWidthClass: 'w-[84vw] sm:w-[60vw]',
+      floatAmp: 4,
+      floatDuration: 8.2,
       floatDelay: 0,
     },
   },
@@ -68,25 +67,24 @@ export const GALLERY_EXHIBITS: GalleryExhibitItem[] = [
     number: '002',
     title: 'Wire',
     shortTitle: 'Wire',
-    category: 'Applied Cryptography · CLI',
+    category: 'Cryptography · CLI',
     status: 'live',
     statusLabel: 'Live',
     oneLiner: 'End-to-end encrypted terminal messenger with a stateless SHA-256 Docker relay.',
     tech: ['Python', 'PyNaCl', 'Textual', 'Docker'],
     route: '/projects/wire',
-    accentNote: 'X25519 · XSalsa20',
-    hint: 'Live E2EE Simulator',
     placement: {
-      x: 245,
-      y: -175,
+      xPct: 26,
+      yPct: -19,
       z: 18,
-      rotateY: -4.5,
-      rotateX: 1.5,
-      width: 380,
-      aspect: '16 / 10',
+      rotateY: -4,
+      rotateX: 1,
+      widthCss: 'clamp(220px, 21vw, 310px)',
+      aspect: '4 / 5',
+      mobileWidthClass: 'w-[68vw] sm:w-[40vw]',
       floatAmp: 6,
-      floatDuration: 8.6,
-      floatDelay: -2.1,
+      floatDuration: 9.4,
+      floatDelay: -2.5,
     },
   },
   {
@@ -100,19 +98,18 @@ export const GALLERY_EXHIBITS: GalleryExhibitItem[] = [
     oneLiner: 'Interactive 3D residual skip topology with live Plain vs. Residual gradient flow.',
     tech: ['CVPR 2016', 'F(x) + x', 'Backprop Lab', 'WebGL2'],
     route: '/projects/resnet',
-    accentNote: 'arXiv:1512.03385',
-    hint: '3D Graph · Gradient Lab',
     placement: {
-      x: -230,
-      y: 148,
-      z: -12,
-      rotateY: 3.5,
-      rotateX: -1.5,
-      width: 380,
+      xPct: -16,
+      yPct: 28,
+      z: -8,
+      rotateY: 3,
+      rotateX: -1.2,
+      widthCss: 'clamp(280px, 29vw, 430px)',
       aspect: '16 / 9',
-      floatAmp: 4,
-      floatDuration: 9.2,
-      floatDelay: -4.4,
+      mobileWidthClass: 'w-[80vw] sm:w-[54vw]',
+      floatAmp: 5,
+      floatDuration: 10.1,
+      floatDelay: -4.2,
     },
   },
   {
@@ -120,25 +117,24 @@ export const GALLERY_EXHIBITS: GalleryExhibitItem[] = [
     number: '004',
     title: 'Shader Lab',
     shortTitle: 'Shader Lab',
-    category: 'Realtime Graphics · WebGL2',
+    category: 'Realtime Graphics',
     status: 'live',
     statusLabel: 'Live',
     oneLiner: 'Procedural geometry, Fresnel dispersion, and interactive GPU lighting sandbox.',
     tech: ['WebGL2', 'GLSL', '5 Geometries', 'Realtime GPU'],
     route: '/projects/shader-lab',
-    accentNote: 'Realtime GPU',
-    hint: 'Procedural 3D Stage',
     placement: {
-      x: 255,
-      y: 162,
-      z: 24,
-      rotateY: -4,
-      rotateX: -1.5,
-      width: 360,
-      aspect: '16 / 9',
-      floatAmp: 6,
-      floatDuration: 7.9,
-      floatDelay: -1.3,
+      xPct: 23,
+      yPct: 27,
+      z: 22,
+      rotateY: -3.5,
+      rotateX: -1,
+      widthCss: 'clamp(220px, 21vw, 320px)',
+      aspect: '16 / 10',
+      mobileWidthClass: 'w-[74vw] sm:w-[46vw]',
+      floatAmp: 5,
+      floatDuration: 7.8,
+      floatDelay: -1.4,
     },
   },
 ];

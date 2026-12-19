@@ -2,7 +2,6 @@ import { useEffect, useRef } from 'react';
 import { UnboundProvider, useUnbound } from '@/context/UnboundContext';
 import { useScrollAnimations } from '@/animations/useScrollAnimations';
 import { useKonami } from '@/hooks/useKonami';
-import { Loader } from '@/components/Loader/Loader';
 import { Navigation } from '@/components/Navigation/Navigation';
 import { Cursor } from '@/components/Cursor/Cursor';
 import { CommandPalette } from '@/components/CommandPalette/CommandPalette';
@@ -16,10 +15,22 @@ import { Contact } from '@/components/Contact/Contact';
 import { Footer, Toast } from '@/components/Footer/Footer';
 
 function Shell() {
-  const { unleash, scrollTo } = useUnbound();
+  const { unleash, scrollTo, paletteOpen, terminalOpen, activeProjectId, menuOpen } = useUnbound();
   const stageRef = useRef<HTMLDivElement>(null);
+  const navWrapRef = useRef<HTMLDivElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
+  const footerWrapRef = useRef<HTMLDivElement>(null);
   useKonami(unleash);
   useScrollAnimations(stageRef);
+
+  // Mark background landmarks inert when a modal dialog or mobile menu covers the viewport
+  useEffect(() => {
+    const coverOpen = paletteOpen || terminalOpen || activeProjectId !== null;
+    const bodyInert = coverOpen || menuOpen;
+    if (mainRef.current) mainRef.current.inert = bodyInert;
+    if (footerWrapRef.current) footerWrapRef.current.inert = bodyInert;
+    if (navWrapRef.current) navWrapRef.current.inert = coverOpen;
+  }, [paletteOpen, terminalOpen, activeProjectId, menuOpen]);
 
   useEffect(() => {
     console.log(
@@ -27,9 +38,9 @@ function Shell() {
       'color:#D97796;font:900 28px sans-serif;letter-spacing:-2px',
       'color:#B69DA9;font:12px monospace',
     );
-    // Honour deep links (#projects) after load.
+    // Honour deep links (#projects) shortly after initial mount.
     const hash = window.location.hash.slice(1);
-    if (hash) setTimeout(() => scrollTo(hash), 1200);
+    if (hash) setTimeout(() => scrollTo(hash), 150);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -52,24 +63,27 @@ function Shell() {
 
       <a
         href="#main"
-        className="sr-only fixed left-4 top-4 z-[300] bg-noir-rose px-4 py-2 font-mono text-xs uppercase text-noir-deep focus:not-sr-only"
+        className="fixed left-4 top-4 z-[300] -translate-y-24 bg-noir-rose px-4 py-2 font-mono text-xs font-semibold uppercase text-noir-deep transition-transform focus:translate-y-0"
       >
         Skip to content
       </a>
-      <Loader />
       <Cursor />
-      <Navigation />
+      <div ref={navWrapRef}>
+        <Navigation />
+      </div>
       <CommandPalette />
       <Terminal />
       <ProjectPage />
-      <main id="main" className="relative z-[1]">
+      <main id="main" ref={mainRef} className="relative z-[1]">
         <Hero />
         <About />
         <Projects />
         <Skills />
         <Contact />
       </main>
-      <Footer />
+      <div ref={footerWrapRef}>
+        <Footer />
+      </div>
       <Toast />
     </div>
   );

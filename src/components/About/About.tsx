@@ -61,15 +61,6 @@ export function About() {
         <ContourBackdrop variant="light" seed={2} density="sparse" />
       </ParallaxLayer>
 
-      <ParallaxLayer
-        layer="mid"
-        className="pointer-events-none absolute right-[18vw] top-20 hidden select-none lg:block"
-      >
-        <span className="font-mono text-[10px] uppercase tracking-[0.26em] text-noir-ivoryMuted/55">
-          SEC // 01·ABT — SYS.ARCH
-        </span>
-      </ParallaxLayer>
-
       {/* Architectural negative-space monogram */}
       <ParallaxLayer
         layer="fg"
@@ -115,7 +106,7 @@ export function About() {
               aria-hidden
             />
           </button>
-          <span className="hidden font-mono text-[10px] uppercase tracking-[0.2em] text-noir-ivoryMuted sm:inline">
+          <span className="hidden font-mono text-[11px] uppercase tracking-[0.2em] text-noir-ivoryMuted sm:inline">
             AI · SYSTEMS · WEBGL
           </span>
         </div>
@@ -168,7 +159,7 @@ export function About() {
                               className={`font-display text-xl font-medium tracking-[-0.03em] transition-all duration-300 sm:text-3xl ${
                                 isActive
                                   ? 'translate-x-2 text-noir-text'
-                                  : 'text-noir-text/35 group-hover:text-noir-text/75'
+                                  : 'text-noir-text/70 group-hover:text-noir-text'
                               }`}
                             >
                               {it.k}
@@ -220,7 +211,7 @@ export function About() {
                           type="button"
                           onClick={() => setFilter(f.id)}
                           aria-pressed={filter === f.id}
-                          className="ub-btn !min-h-[36px] !px-3 !py-1 !text-[10px]"
+                          className="ub-btn !min-h-[36px] !px-3 !py-1 !text-[11px]"
                         >
                           {f.label}
                         </button>
@@ -235,11 +226,11 @@ export function About() {
                         className="flex flex-col justify-between gap-3 bg-[var(--ivory-bg,#F1E8E7)] p-5 sm:p-6"
                       >
                         <div className="flex items-center justify-between gap-3">
-                          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-noir-ivoryMuted">
+                          <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-noir-ivoryMuted">
                             {String(i + 1).padStart(2, '0')} · {m.category}
                           </span>
                           <span
-                            className={`border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider ${
+                            className={`border px-2 py-0.5 font-mono text-[11px] uppercase tracking-wider ${
                               m.state === 'now'
                                 ? 'border-noir-text bg-noir-text text-noir-rose'
                                 : 'border-noir-ivoryLine text-noir-ivoryMuted'

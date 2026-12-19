@@ -23,27 +23,23 @@ function HeroFallback() {
 }
 
 /**
- * Architectural coordinate grid with fine-pointer cursor spotlight.
- * Caches bounding rect on mount/resize and batches updates via requestAnimationFrame.
+ * Topographic contour backdrop with subtle fine-pointer radial illumination.
+ * Reads fresh bounding rect inside rAF so scroll never offsets the glow.
  */
-function CursorSpotlightGrid({ interactive }: { interactive: boolean }) {
+function CursorSpotlightBackdrop({ interactive }: { interactive: boolean }) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = containerRef.current;
     if (!el || !interactive) return;
 
-    let rect = el.getBoundingClientRect();
     let raf = 0;
-    let clientX = rect.left + rect.width * 0.7;
-    let clientY = rect.top + rect.height * 0.48;
-
-    const updateRect = () => {
-      rect = el.getBoundingClientRect();
-    };
+    let clientX = 0;
+    let clientY = 0;
 
     const flush = () => {
       raf = 0;
+      const rect = el.getBoundingClientRect();
       const x = clientX - rect.left;
       const y = clientY - rect.top;
       el.style.setProperty('--spot-x', `${x}px`);
@@ -56,11 +52,9 @@ function CursorSpotlightGrid({ interactive }: { interactive: boolean }) {
       if (!raf) raf = requestAnimationFrame(flush);
     };
 
-    window.addEventListener('resize', updateRect, { passive: true });
     window.addEventListener('pointermove', onMove, { passive: true });
     return () => {
       if (raf) cancelAnimationFrame(raf);
-      window.removeEventListener('resize', updateRect);
       window.removeEventListener('pointermove', onMove);
     };
   }, [interactive]);
@@ -79,16 +73,12 @@ function CursorSpotlightGrid({ interactive }: { interactive: boolean }) {
     >
       <ContourBackdrop variant="dark" seed={1} density="sparse" className="opacity-55" />
 
-      <div className="grid-lines absolute inset-0 opacity-15 [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_78%)]" />
-
       {interactive && (
         <div
-          className="grid-lines-acid absolute inset-0"
+          className="absolute inset-0"
           style={{
-            maskImage:
-              'radial-gradient(280px circle at var(--spot-x) var(--spot-y), black 0%, rgba(0,0,0,0.4) 50%, transparent 100%)',
-            WebkitMaskImage:
-              'radial-gradient(280px circle at var(--spot-x) var(--spot-y), black 0%, rgba(0,0,0,0.4) 50%, transparent 100%)',
+            background:
+              'radial-gradient(380px circle at var(--spot-x) var(--spot-y), rgba(217, 119, 150, 0.09) 0%, transparent 72%)',
           }}
         />
       )}
@@ -125,7 +115,7 @@ export function Hero() {
       className="relative min-h-[100svh] overflow-hidden bg-transparent text-noir-ivory outline-none lg:h-[100svh] lg:min-h-[640px]"
     >
       <ParallaxLayer layer="bg" bleed className="pointer-events-none absolute inset-0">
-        <CursorSpotlightGrid interactive={interactiveSpotlight} />
+        <CursorSpotlightBackdrop interactive={interactiveSpotlight} />
       </ParallaxLayer>
 
       {/* Dominant Interactive 3D Liquid-Chrome Sculpture (zero canvas ancestor transforms) */}
@@ -157,12 +147,12 @@ export function Hero() {
 
       {/* Visual-First Minimal Hero Overlay */}
       <div
-        className="pointer-events-none relative z-10 flex min-h-[100svh] flex-col justify-end section-pad pb-24 pt-24 sm:pb-12 lg:h-full"
+        className="pointer-events-none relative z-10 flex min-h-[100svh] flex-col justify-end section-pad pb-28 pt-24 md:pb-24 lg:h-full lg:pb-12"
       >
         <div>
           <div
             data-hero="fade"
-            className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-noir-ivory/80 sm:mb-4 sm:text-[11px]"
+            className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-[11px] uppercase tracking-[0.2em] text-noir-ivory/90 sm:mb-4"
           >
             <span className="inline-flex items-center gap-2 border border-noir-wineLine/90 bg-noir-deep/75 px-2.5 py-1 text-noir-rose backdrop-blur-sm">
               <span className="h-1.5 w-1.5 animate-pulseDot rounded-full bg-noir-rose" aria-hidden />
@@ -194,10 +184,10 @@ export function Hero() {
           <div className="mt-4 flex flex-col items-start gap-5 sm:mt-6 sm:gap-6">
             <SplitReveal
               as="p"
-              text="Arjun Dileep — engineering multimodal geospatial AI (SATQUERY AI · ISRO SIH26167) and deep learning architectures."
+              text="Arjun Dileep — engineering multimodal geospatial AI (SATQUERY AI), end-to-end encrypted systems (Wire), and deep learning architectures."
               manual
               lineTag="line"
-              className="max-w-xl font-sans text-sm leading-relaxed text-noir-ivory/85 sm:text-base"
+              className="max-w-xl font-sans text-sm leading-relaxed text-noir-ivory/90 sm:text-base"
             />
 
             <div data-hero="fade" className="pointer-events-auto flex flex-wrap items-center gap-2.5 sm:gap-3">

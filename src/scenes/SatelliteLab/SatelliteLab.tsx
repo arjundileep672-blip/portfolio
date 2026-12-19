@@ -185,16 +185,18 @@ export default function SatelliteLab({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && selectedItem) {
+      if (e.key === 'Escape' && selectedItem && !e.defaultPrevented) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
         setSelectedItem(null);
         setActiveAgentStep(null);
         onSelectItem?.(null);
         setCameraTarget(DEFAULT_TARGET);
       }
     };
-    window.addEventListener('keydown', onKey);
+    document.addEventListener('keydown', onKey, { capture: true });
     return () => {
-      window.removeEventListener('keydown', onKey);
+      document.removeEventListener('keydown', onKey, { capture: true });
       setSceneCursor(null);
     };
   }, [selectedItem, onSelectItem]);

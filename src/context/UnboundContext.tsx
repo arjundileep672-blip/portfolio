@@ -37,6 +37,8 @@ interface UnboundState {
   setPaletteOpen: (v: boolean) => void;
   terminalOpen: boolean;
   setTerminalOpen: (v: boolean) => void;
+  menuOpen: boolean;
+  setMenuOpen: (v: boolean) => void;
   activeProjectId: GalleryExhibitId | null;
   openProject: (id: GalleryExhibitId) => void;
   closeProject: () => void;
@@ -60,11 +62,12 @@ export function UnboundProvider({ children }: { children: ReactNode }) {
   const [secretSignal, setSecret] = useState(0);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [terminalOpen, setTerminalOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [activeProjectId, setActiveProjectId] = useState<GalleryExhibitId | null>(readProjectIdFromPath);
   const [lastClosedProjectId, setLastClosedProjectId] = useState<GalleryExhibitId | null>(null);
   const [galleryPan, setGalleryPan] = useState<GalleryPan>({ x: 0, y: 0 });
   const [toastMsg, setToastMsg] = useState<string | null>(null);
-  const [loaded, setLoaded] = useState(false);
+  const [loaded, setLoaded] = useState(true);
   const toastTimer = useRef<number>();
   const savedScrollY = useRef<number>(0);
 
@@ -99,13 +102,13 @@ export function UnboundProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  // Lock scroll while loading / palette / console drawer / focused project page is open.
+  // Lock scroll while loading / palette / console drawer / mobile menu / focused project page is open.
   useEffect(() => {
-    const lock = !loaded || paletteOpen || terminalOpen || activeProjectId !== null;
+    const lock = !loaded || paletteOpen || terminalOpen || menuOpen || activeProjectId !== null;
     if (lenis) (lock ? lenis.stop() : lenis.start());
     document.documentElement.style.overflow = lock ? 'hidden' : '';
     if (!lock) scheduleScrollRefresh(140);
-  }, [loaded, paletteOpen, terminalOpen, activeProjectId, lenis]);
+  }, [loaded, paletteOpen, terminalOpen, menuOpen, activeProjectId, lenis]);
 
   // Toggle console drawer with Ctrl+` / Cmd+` outside form fields.
   useEffect(() => {
@@ -214,6 +217,8 @@ export function UnboundProvider({ children }: { children: ReactNode }) {
       setPaletteOpen,
       terminalOpen,
       setTerminalOpen,
+      menuOpen,
+      setMenuOpen,
       activeProjectId,
       openProject,
       closeProject,
@@ -235,6 +240,7 @@ export function UnboundProvider({ children }: { children: ReactNode }) {
       unleash,
       paletteOpen,
       terminalOpen,
+      menuOpen,
       activeProjectId,
       openProject,
       closeProject,

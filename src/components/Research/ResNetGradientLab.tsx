@@ -62,7 +62,7 @@ export function ResNetGradientLab({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-noir-wineLine/80 bg-noir-bg/70 px-4 py-3 sm:px-5">
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="h-1.5 w-1.5 bg-noir-rose" aria-hidden />
-          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-noir-rose sm:text-[11px]">
+          <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-noir-rose">
             GRADIENT FLOW TELEMETRY // ANALYTICAL
           </span>
         </div>
@@ -79,7 +79,7 @@ export function ResNetGradientLab({
               type="button"
               onClick={() => onSkipChange(true)}
               aria-pressed={skipEnabled}
-              className="ub-btn !min-h-[36px] !px-3 !py-1 !text-[10px]"
+              className="ub-btn !min-h-[36px] !px-3 !py-1 !text-[11px]"
             >
               Residual (F(x)+x)
             </button>
@@ -87,7 +87,7 @@ export function ResNetGradientLab({
               type="button"
               onClick={() => onSkipChange(false)}
               aria-pressed={!skipEnabled}
-              className="ub-btn !min-h-[36px] !px-3 !py-1 !text-[10px]"
+              className="ub-btn !min-h-[36px] !px-3 !py-1 !text-[11px]"
             >
               Plain (F(x))
             </button>
@@ -97,7 +97,7 @@ export function ResNetGradientLab({
                 onPassDirectionChange(passDirection === 'forward' ? 'backward' : 'forward')
               }
               aria-pressed={passDirection === 'backward'}
-              className="ub-btn !min-h-[36px] !px-3 !py-1 !text-[10px]"
+              className="ub-btn !min-h-[36px] !px-3 !py-1 !text-[11px]"
             >
               Flow: {passDirection === 'backward' ? 'Backward ∂L/∂x' : 'Forward x'}
             </button>
@@ -117,8 +117,8 @@ export function ResNetGradientLab({
         <div className="grid gap-4 border-y border-noir-wineLine/70 py-4 md:grid-cols-12">
           <div className="flex flex-col justify-center gap-1.5 md:col-span-6">
             <div className="flex items-center justify-between font-mono text-[11px]">
-              <label htmlFor="resnet-layer-gain" className="uppercase tracking-[0.16em] text-noir-secondary">
-                Per-Layer Jacobian Gain (α)
+              <label htmlFor="resnet-layer-gain" className="uppercase tracking-[0.14em] text-noir-secondary">
+                Per-Layer Jacobian Gain <span className="normal-case">(α)</span>
               </label>
               <span className="tabular-nums text-noir-rose">α = {layerGain.toFixed(2)}</span>
             </div>
@@ -136,7 +136,7 @@ export function ResNetGradientLab({
           </div>
 
           <div className="flex flex-col justify-center gap-2 md:col-span-6 md:items-end">
-            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-noir-secondary">
+            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-noir-secondary">
               Theoretical Network Depth (N Layers)
             </span>
             <div className="flex flex-wrap gap-1.5" role="group" aria-label="Network depth selector">
@@ -146,7 +146,7 @@ export function ResNetGradientLab({
                   type="button"
                   onClick={() => setDepth(d)}
                   aria-pressed={depth === d}
-                  className="ub-btn !min-h-[34px] !px-3 !py-1 !text-[10px]"
+                  className="ub-btn !min-h-[34px] !px-3 !py-1 !text-[11px]"
                 >
                   {d}L
                 </button>
@@ -162,7 +162,7 @@ export function ResNetGradientLab({
               <span className="ub-label">
                 3D Graph Gradient Profile (L0 ← L6) · {skipEnabled ? 'Residual Skips ON' : 'Plain Network'}
               </span>
-              <span className="font-mono text-[10px] uppercase tracking-wider text-noir-secondary">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-noir-secondary">
                 Active vs. Reference
               </span>
             </div>
@@ -176,7 +176,7 @@ export function ResNetGradientLab({
                 );
                 return (
                   <div key={spec.index} className="flex flex-col items-center gap-1.5">
-                    <span className="font-mono text-[10px] tabular-nums text-noir-ivory">
+                    <span className="font-mono text-[11px] tabular-nums text-noir-ivory">
                       {activeValue.toFixed(2)}
                     </span>
                     <div className="relative flex h-24 w-full items-end justify-center border border-noir-wineLine/70 bg-noir-deep px-1 pb-1">
@@ -194,7 +194,7 @@ export function ResNetGradientLab({
                         style={{ height: `${Math.max(4, activePct)}%` }}
                       />
                     </div>
-                    <span className="font-mono text-[9px] uppercase tracking-wider text-noir-secondary">
+                    <span className="font-mono text-[11px] uppercase tracking-wider text-noir-secondary">
                       L{spec.index}
                     </span>
                   </div>
@@ -205,7 +205,9 @@ export function ResNetGradientLab({
 
           <div className="grid gap-px border border-noir-wineLine bg-noir-wineLine sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1">
             <div className="flex flex-col justify-between bg-noir-bg/85 p-4">
-              <span className="ub-label">Plain {depth}L Input Gradient (α^{depth})</span>
+              <span className="ub-label">
+                Plain {depth}L Input Gradient <span className="normal-case">(α^{depth})</span>
+              </span>
               <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-noir-ivory">
                 {formatNorm(plainDeepNorm)}
               </p>

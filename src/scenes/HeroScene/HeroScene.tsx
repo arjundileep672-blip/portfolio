@@ -196,11 +196,6 @@ export default function HeroScene({
             className="absolute left-1/2 top-[48%] h-[32vmin] w-[32vmin] rounded-full border border-dashed border-[#9FD4FF]/70 lg:left-[68%] lg:top-1/2"
             style={{ animation: 'morphRingExpand 0.95s 0.06s cubic-bezier(0.16, 1, 0.3, 1) forwards' }}
           />
-          {/* Brief horizontal cyber-glitch scanline flash */}
-          <div
-            className="absolute inset-0 bg-[linear-gradient(to_bottom,transparent_0%,rgba(217,119,150,0.11)_48%,rgba(159,212,255,0.14)_50%,transparent_54%)]"
-            style={{ animation: 'cyberGlitchFlash 0.42s steps(4) forwards' }}
-          />
         </div>
       )}
 
@@ -209,7 +204,7 @@ export default function HeroScene({
         <button
           type="button"
           onClick={handleTransform}
-          className="ub-btn group min-h-[38px] border-line/90 bg-ink/85 px-3.5 py-1.5 text-[10px] text-bone/90 shadow-[0_8px_24px_rgba(0,0,0,0.65)] backdrop-blur-xl transition-all hover:border-acid/80 hover:text-acid sm:min-h-[36px]"
+          className="ub-btn group min-h-[38px] border-noir-wineLine bg-noir-deep/90 px-3.5 py-1.5 text-[11px] text-noir-ivory shadow-[0_8px_24px_rgba(0,0,0,0.65)] backdrop-blur-xl transition-all hover:border-acid/80 hover:text-acid sm:min-h-[36px]"
           title="Click or tap to transform 3D sculpture geometry"
           aria-label={`Sculpture state ${currentMorph.code} ${currentMorph.name}. Activate to transform.`}
         >
@@ -236,7 +231,7 @@ export default function HeroScene({
             type="button"
             onClick={() => setTouchSpinEnabled((v) => !v)}
             aria-pressed={touchSpinEnabled}
-            className="ub-btn min-h-[38px] border-line/90 bg-ink/85 px-2.5 py-1.5 text-[10px] shadow-[0_8px_24px_rgba(0,0,0,0.65)] backdrop-blur-xl"
+            className="ub-btn min-h-[38px] border-noir-wineLine bg-noir-deep/90 px-2.5 py-1.5 text-[11px] text-noir-ivory shadow-[0_8px_24px_rgba(0,0,0,0.65)] backdrop-blur-xl"
             aria-label={touchSpinEnabled ? 'Lock 3D sculpture and resume page scroll' : 'Unlock touch rotation and zoom for 3D sculpture'}
           >
             <Hand size={11} className="text-acid" aria-hidden />

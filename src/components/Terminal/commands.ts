@@ -23,11 +23,11 @@ interface CommandDef {
 const L = (text: string, tone: LineTone = 'out', href?: string): Line => ({ text, tone, href });
 
 const NEOFETCH_ART = [
+  '    ████   ',
+  '   ██  ██  ',
+  '  ████████ ',
   '  ██    ██ ',
   '  ██    ██ ',
-  '  ██    ██ ',
-  '  ██    ██ ',
-  '   ██████  ',
 ];
 
 export const commands: Record<string, CommandDef> = {

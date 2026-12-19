@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { useUnbound } from '@/context/UnboundContext';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
 import { usePrefersReducedMotion } from '@/hooks/useDevice';
 import { completions, execute, type Line } from './commands';
 
@@ -60,8 +61,10 @@ export function Terminal() {
   const [hIndex, setHIndex] = useState<number | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  const lastFocus = useRef<HTMLElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const nextId = useRef(1);
+
+  useFocusTrap(dialogRef, terminalOpen, { initialFocusRef: input });
 
   useEffect(() => {
     if (!terminalOpen) return;
@@ -70,24 +73,16 @@ export function Terminal() {
   });
 
   useEffect(() => {
-    if (terminalOpen) {
-      lastFocus.current = document.activeElement as HTMLElement | null;
-      const t = setTimeout(() => input.current?.focus({ preventScroll: true }), 40);
-      return () => clearTimeout(t);
-    }
-    lastFocus.current?.focus?.({ preventScroll: true });
-  }, [terminalOpen]);
-
-  useEffect(() => {
     if (!terminalOpen) return;
     const onEscape = (e: globalThis.KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
+        e.stopImmediatePropagation();
         setTerminalOpen(false);
       }
     };
-    window.addEventListener('keydown', onEscape);
-    return () => window.removeEventListener('keydown', onEscape);
+    window.addEventListener('keydown', onEscape, { capture: true });
+    return () => window.removeEventListener('keydown', onEscape, { capture: true });
   }, [terminalOpen, setTerminalOpen]);
 
   const navigateFromConsole = (id: string) => {
@@ -139,6 +134,7 @@ export function Terminal() {
           onMouseDown={(e) => e.target === e.currentTarget && setTerminalOpen(false)}
         >
           <motion.div
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-label="System console"
@@ -157,7 +153,7 @@ export function Terminal() {
                 <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-noir-ivory">
                   ARJUN / CONSOLE
                 </span>
-                <span className="hidden font-mono text-[10px] uppercase tracking-[0.16em] text-noir-muted sm:inline">
+                <span className="hidden font-mono text-[11px] uppercase tracking-[0.16em] text-noir-muted sm:inline">
                   tty1 · Ctrl `
                 </span>
               </div>
@@ -168,7 +164,7 @@ export function Terminal() {
                     <button
                       key={q}
                       type="button"
-                      className="ub-btn !min-h-[30px] !px-2 !py-0.5 !text-[10px]"
+                      className="ub-btn !min-h-[30px] !px-2 !py-0.5 !text-[11px]"
                       onClick={() => {
                         run(q);
                         input.current?.focus({ preventScroll: true });
@@ -181,7 +177,7 @@ export function Terminal() {
                 <button
                   type="button"
                   onClick={() => setTerminalOpen(false)}
-                  className="ub-btn !min-h-[34px] !px-2.5 !py-1 !text-[10px]"
+                  className="ub-btn !min-h-[34px] !px-2.5 !py-1 !text-[11px]"
                   aria-label="Close console"
                 >
                   <X size={14} aria-hidden />
@@ -196,7 +192,7 @@ export function Terminal() {
                 <button
                   key={q}
                   type="button"
-                  className="ub-btn !min-h-[32px] shrink-0 !px-2.5 !py-1 !text-[10px]"
+                  className="ub-btn !min-h-[32px] shrink-0 !px-2.5 !py-1 !text-[11px]"
                   onClick={() => {
                     run(q);
                     input.current?.focus({ preventScroll: true });

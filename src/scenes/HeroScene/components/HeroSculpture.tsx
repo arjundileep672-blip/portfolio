@@ -373,7 +373,7 @@ export function HeroSculpture({
 
       {/* Atmospheric Orbital Particle Field */}
       <points ref={particlesRef} raycast={() => null}>
-        <bufferGeometry>
+        <bufferGeometry key={particleCount}>
           <bufferAttribute
             attach="attributes-position"
             count={particleCount}

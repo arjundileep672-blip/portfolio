@@ -224,7 +224,7 @@ export function SplitReveal({
           <span
             key={idx}
             aria-hidden="true"
-            className="block overflow-hidden pt-[0.08em] -mt-[0.08em] pb-[0.14em] -mb-[0.14em]"
+            className="block overflow-hidden pt-[0.08em] -mt-[0.08em] pb-[0.22em] -mb-[0.22em]"
           >
             <span data-split-line="" data-hero={lineTag} className="block">
               {renderLine ? renderLine(line, idx) : line}
@@ -263,7 +263,7 @@ export function SplitReveal({
           {measuredLines.map((row, lineIdx) => (
             <span
               key={`${lineIdx}-${row.length}`}
-              className="block overflow-hidden pt-[0.08em] -mt-[0.08em] pb-[0.14em] -mb-[0.14em]"
+              className="block overflow-hidden pt-[0.08em] -mt-[0.08em] pb-[0.22em] -mb-[0.22em]"
             >
               <span data-split-line="" data-hero={lineTag} className="block">
                 {row.map((chunk, chunkIdx) => (

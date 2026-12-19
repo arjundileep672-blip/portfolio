@@ -52,7 +52,7 @@ function FloatingArtwork({
     }px) rotateY(${isHovered ? 0 : placement.rotateY}deg) rotateX(${
       isHovered ? 0 : placement.rotateX
     }deg) scale(${isHovered ? 1.028 : dimmed ? 0.985 : 1})`,
-    opacity: dimmed ? 0.45 : 1,
+    opacity: dimmed ? 0.65 : 1,
     zIndex: isHovered ? 30 : Math.round(placement.z + 20),
     transition:
       'transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1)',
@@ -92,7 +92,7 @@ function FloatingArtwork({
             <h3 className="font-display text-base font-medium tracking-[-0.025em] text-noir-ivory transition-colors duration-300 group-hover:text-noir-rose xl:text-lg">
               {item.title}
             </h3>
-            <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-noir-muted/75 transition-colors duration-300 group-hover:text-noir-ivory/85">
+            <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-noir-secondary transition-colors duration-300 group-hover:text-noir-ivory">
               {item.category}
             </span>
           </div>
@@ -319,7 +319,7 @@ export function SpatialGallery() {
               e.stopPropagation();
               handleResetView();
             }}
-            className="link-underline absolute bottom-6 right-10 z-40 font-mono text-[10px] uppercase tracking-[0.2em] text-noir-muted transition-colors hover:text-noir-rose"
+            className="link-underline absolute bottom-6 right-10 z-40 font-mono text-[11px] uppercase tracking-[0.18em] text-noir-secondary transition-colors hover:text-noir-rose"
           >
             Reset view
           </button>
@@ -349,7 +349,7 @@ export function SpatialGallery() {
               <h3 className="font-display text-lg font-medium tracking-[-0.025em] text-noir-ivory group-hover:text-noir-rose">
                 {item.title}
               </h3>
-              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-noir-muted/80">
+              <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-noir-secondary">
                 {item.category}
               </span>
             </div>

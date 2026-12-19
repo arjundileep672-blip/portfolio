@@ -162,6 +162,24 @@ export default function NeuralNetwork({
     setLocalBackpropCounter((prev) => prev + 1);
   };
 
+  // Clear focused neuron/layer on Escape before parent SceneFrame or ProjectPage consumes it
+  useEffect(() => {
+    if (selectedNeuron === null && selectedLayer === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !e.defaultPrevented) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        setSelectedNeuron(null);
+        setNeuronRole(null);
+        setSelectedLayer(null);
+        onNeuronSelect?.(null);
+        setCameraTarget(DEFAULT_TARGET);
+      }
+    };
+    document.addEventListener('keydown', onKey, { capture: true });
+    return () => document.removeEventListener('keydown', onKey, { capture: true });
+  }, [selectedNeuron, selectedLayer, onNeuronSelect]);
+
   // Reset view & simulation
   const handleReset = () => {
     setSelectedLayer(null);

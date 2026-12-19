@@ -6,6 +6,7 @@ import { projects, type Project } from '@/data/projects';
 import { notebook, research } from '@/data/research';
 import { useUnbound } from '@/context/UnboundContext';
 import { usePrefersReducedMotion } from '@/hooks/useDevice';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
 import { SceneFrame } from '@/components/SceneFrame/SceneFrame';
 import { SatqueryVqaRunner } from '@/components/Projects/SatqueryVqaRunner';
 import { ResNetGradientLab } from '@/components/Research/ResNetGradientLab';
@@ -64,7 +65,7 @@ function ProjectDossier({ p }: { p: Project }) {
               <div className="mt-3 flex flex-wrap items-center gap-1.5">
                 {p.architecturePipeline.map((stage, i) => (
                   <span key={stage} className="inline-flex items-center gap-1.5">
-                    <span className="border border-noir-line bg-noir-bg px-2 py-1 font-mono text-[10px] text-noir-ivory">
+                    <span className="border border-noir-line bg-noir-bg px-2 py-1 font-mono text-[11px] text-noir-ivory">
                       <span className="mr-1 text-noir-rose">{i + 1}.</span>
                       {stage}
                     </span>
@@ -88,7 +89,7 @@ function ProjectDossier({ p }: { p: Project }) {
             </ul>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 border-t border-noir-line/70 pt-4 font-mono text-[10px] uppercase tracking-[0.14em] text-noir-secondary">
+          <div className="flex flex-wrap items-center gap-3 border-t border-noir-line/70 pt-4 font-mono text-[11px] uppercase tracking-[0.14em] text-noir-secondary">
             {p.links.source.href ? (
               <a
                 href={p.links.source.href}
@@ -260,7 +261,7 @@ function ResNetExhibitBody() {
             <ul className="space-y-3">
               {notebook.map((n) => (
                 <li key={n.id} className="border border-noir-line/80 bg-noir-bg/65 p-3.5">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-noir-rose">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-noir-rose">
                     {n.kind}
                   </span>
                   <h4 className="mt-1 font-display text-base font-medium text-noir-ivory">
@@ -279,39 +280,102 @@ function ResNetExhibitBody() {
 
 function ShaderLabExhibitBody() {
   return (
-    <div className="relative border border-noir-wineLine/90 bg-ink">
-      <SceneFrame<PlaygroundProps>
-        scene={Playground}
-        sceneProps={{}}
-        label="Shader Lab"
-        description="A procedural 3D playground: switch geometries, materials, and lighting presets including Rose Noir, Acid Lab, Studio Cool, and Editorial Mono."
-        fallback={
-          <div className="flex h-full items-center justify-center p-8 text-center text-bone/75">
-            Shader Lab requires WebGL.
-          </div>
-        }
-        className="h-[74svh] min-h-[520px] w-full bg-ink sm:h-[80svh]"
-      />
+    <div>
+      <div className="relative border border-noir-wineLine/90 bg-ink">
+        <SceneFrame<PlaygroundProps>
+          scene={Playground}
+          sceneProps={{}}
+          label="Shader Lab"
+          description="A procedural 3D playground: switch geometries, materials, and lighting presets including Rose Noir, Acid Lab, Studio Cool, and Editorial Mono."
+          fallback={
+            <div className="flex h-full items-center justify-center p-8 text-center text-bone/75">
+              Shader Lab requires WebGL.
+            </div>
+          }
+          className="h-[74svh] min-h-[520px] w-full bg-ink sm:h-[80svh]"
+        />
+      </div>
+
+      <div className="mt-10 grid gap-px border border-noir-wineLine bg-noir-wineLine md:grid-cols-2">
+        <div className="space-y-4 bg-noir-deep p-6 sm:p-8">
+          <p className="ub-label text-noir-rose">00 // WebGL &amp; Shader Architecture</p>
+          <p className="text-sm leading-relaxed text-noir-ivory/85 sm:text-[15px]">
+            Interactive real-time WebGL2 sandbox built with React Three Fiber, Three.js, and Drei.
+            Uses an offline procedural studio environment (Lightformer IBL) instead of external HDR
+            downloads, 3-tier adaptive DPR scaling (high / balanced / low), and pointer-safe
+            OrbitControls engagement that releases cleanly back to page scroll.
+          </p>
+          <ul className="flex flex-wrap gap-1.5 pt-2">
+            {['Three.js', 'React Three Fiber', 'WebGL2', 'Adaptive DPR'].map((t) => (
+              <li key={t} className="chip">{t}</li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="space-y-4 bg-noir-deep p-6 sm:p-8">
+          <p className="ub-label">01 // Real-Time Parameters</p>
+          <dl className="divide-y divide-noir-line/70 text-sm">
+            <div className="flex flex-col gap-1 py-2.5 sm:flex-row sm:justify-between sm:gap-4">
+              <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-noir-rose">
+                Geometries (5)
+              </dt>
+              <dd className="text-noir-ivory/85 sm:text-right">
+                Torus Knot, Icosahedron, Deformed Sphere, Möbius Surface, Particle Lattice
+              </dd>
+            </div>
+            <div className="flex flex-col gap-1 py-2.5 sm:flex-row sm:justify-between sm:gap-4">
+              <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-noir-rose">
+                Materials (5)
+              </dt>
+              <dd className="text-noir-ivory/85 sm:text-right">
+                Metallic, Iridescent, Matte, Wireframe, Normal Map
+              </dd>
+            </div>
+            <div className="flex flex-col gap-1 py-2.5 sm:flex-row sm:justify-between sm:gap-4">
+              <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-noir-rose">
+                Lighting Rigs (4)
+              </dt>
+              <dd className="text-noir-ivory/85 sm:text-right">
+                Rose Noir, Acid Lab, Studio Cool, Editorial Mono
+              </dd>
+            </div>
+            <div className="flex flex-col gap-1 py-2.5 sm:flex-row sm:justify-between sm:gap-4">
+              <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-noir-rose">
+                Live Uniforms
+              </dt>
+              <dd className="text-noir-ivory/85 sm:text-right">
+                Rotation speed, vertex deformation, lighting intensity, particle density
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </div>
     </div>
   );
 }
 
 export function ProjectPage() {
-  const { activeProjectId, openProject, closeProject } = useUnbound();
+  const { activeProjectId, openProject, closeProject, paletteOpen, terminalOpen, menuOpen } = useUnbound();
   const reduced = usePrefersReducedMotion();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useFocusTrap(dialogRef, activeProjectId !== null && !paletteOpen && !terminalOpen, {
+    restoreFocus: false,
+  });
 
   useEffect(() => {
     if (!activeProjectId) return;
     scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'auto' });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        if (e.defaultPrevented || paletteOpen || terminalOpen || menuOpen) return;
         closeProject();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [activeProjectId, closeProject]);
+  }, [activeProjectId, closeProject, paletteOpen, terminalOpen, menuOpen]);
 
   const exhibit = activeProjectId ? getExhibitById(activeProjectId) : undefined;
   const idx = exhibit ? GALLERY_EXHIBITS.findIndex((g) => g.id === exhibit.id) : -1;
@@ -336,6 +400,7 @@ export function ProjectPage() {
       {exhibit && (
         <motion.div
           key={exhibit.id}
+          ref={dialogRef}
           role="dialog"
           aria-modal="true"
           aria-label={`${exhibit.title} project page`}
@@ -352,12 +417,12 @@ export function ProjectPage() {
               <button
                 type="button"
                 onClick={closeProject}
-                className="ub-btn !min-h-[38px] !px-3 !py-1.5 !text-[10px]"
+                className="ub-btn !min-h-[38px] !px-3 !py-1.5 !text-[11px]"
               >
                 <ArrowLeft size={13} aria-hidden />
                 <span>Back to Gallery</span>
               </button>
-              <span className="hidden font-mono text-[10px] uppercase tracking-[0.2em] text-noir-secondary sm:inline">
+              <span className="hidden font-mono text-[11px] uppercase tracking-[0.2em] text-noir-secondary sm:inline">
                 <span className="text-noir-rose">{exhibit.number}</span> / 00{GALLERY_EXHIBITS.length}
               </span>
             </div>
@@ -367,7 +432,7 @@ export function ProjectPage() {
                 <button
                   type="button"
                   onClick={() => openProject(prevExhibit.id)}
-                  className="ub-btn !min-h-[36px] !px-2.5 !py-1 !text-[10px]"
+                  className="ub-btn !min-h-[36px] !px-2.5 !py-1 !text-[11px]"
                   aria-label={`Previous project: ${prevExhibit.title}`}
                 >
                   <ArrowLeft size={12} aria-hidden />
@@ -378,7 +443,7 @@ export function ProjectPage() {
                 <button
                   type="button"
                   onClick={() => openProject(nextExhibit.id)}
-                  className="ub-btn !min-h-[36px] !px-2.5 !py-1 !text-[10px]"
+                  className="ub-btn !min-h-[36px] !px-2.5 !py-1 !text-[11px]"
                   aria-label={`Next project: ${nextExhibit.title}`}
                 >
                   <span className="hidden md:inline">{nextExhibit.shortTitle}</span>
@@ -397,7 +462,7 @@ export function ProjectPage() {
             <div className="mx-auto max-w-[1440px]">
               <div className="mb-8 flex flex-col justify-between gap-4 border-b border-noir-wineLine/80 pb-6 lg:flex-row lg:items-end">
                 <div>
-                  <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em]">
+                  <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em]">
                     <span className="text-noir-rose">EXHIBIT {exhibit.number}</span>
                     <span className="text-noir-wineLine" aria-hidden>/</span>
                     <span className="text-noir-secondary">{exhibit.category}</span>

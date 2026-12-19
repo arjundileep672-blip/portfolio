@@ -85,9 +85,15 @@ export function SceneFrame<P extends SceneBaseProps>({
 
   useEffect(() => {
     if (!engaged) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setEngaged(false);
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !e.defaultPrevented) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        setEngaged(false);
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
   }, [engaged]);
 
   const engageOnMouse = useCallback((e: React.PointerEvent) => {
@@ -131,7 +137,7 @@ export function SceneFrame<P extends SceneBaseProps>({
           {engaged ? (
             <button
               type="button"
-              className="ub-btn pointer-events-auto min-h-[44px] border-acid bg-ink/95 px-3.5 py-1.5 text-[10px] text-acid shadow-lg sm:min-h-[34px] sm:px-3 sm:py-1"
+              className="ub-btn pointer-events-auto min-h-[44px] border-acid bg-ink/95 px-3.5 py-1.5 text-[11px] text-acid shadow-lg sm:min-h-[34px] sm:px-3 sm:py-1"
               onPointerDown={(e) => e.stopPropagation()}
               onClick={() => setEngaged(false)}
             >
@@ -145,7 +151,7 @@ export function SceneFrame<P extends SceneBaseProps>({
           ) : (
             <button
               type="button"
-              className="ub-btn pointer-events-auto min-h-[44px] border-acid/60 bg-ink/90 px-3.5 py-1.5 text-[10px] text-bone shadow-lg backdrop-blur-sm"
+              className="ub-btn pointer-events-auto min-h-[44px] border-acid/60 bg-ink/90 px-3.5 py-1.5 text-[11px] text-bone shadow-lg backdrop-blur-sm"
               onPointerDown={(e) => e.stopPropagation()}
               onClick={() => setEngaged(true)}
             >

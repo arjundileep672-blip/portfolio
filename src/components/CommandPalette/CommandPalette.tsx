@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, CornerDownLeft, ExternalLink, Search, Sparkles, RotateCcw, TerminalSquare, Hash } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useUnbound } from '@/context/UnboundContext';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
 import { navItems, site, socialHref } from '@/data/site';
 import { GALLERY_EXHIBITS } from '@/data/gallery';
 import { projects } from '@/data/projects';
@@ -20,7 +21,9 @@ export function CommandPalette() {
   const [q, setQ] = useState('');
   const [sel, setSel] = useState(0);
   const input = useRef<HTMLInputElement>(null);
-  const lastFocus = useRef<HTMLElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useFocusTrap(dialogRef, paletteOpen, { initialFocusRef: input });
 
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
@@ -29,20 +32,19 @@ export function CommandPalette() {
         setPaletteOpen(!paletteOpen);
       } else if (e.key === 'Escape' && paletteOpen) {
         e.preventDefault();
+        e.stopImmediatePropagation();
         setPaletteOpen(false);
       }
     };
-    window.addEventListener('keydown', on);
-    return () => window.removeEventListener('keydown', on);
+    window.addEventListener('keydown', on, { capture: true });
+    return () => window.removeEventListener('keydown', on, { capture: true });
   }, [paletteOpen, setPaletteOpen]);
 
   useEffect(() => {
     if (paletteOpen) {
-      lastFocus.current = document.activeElement as HTMLElement;
       setQ('');
       setSel(0);
-      setTimeout(() => input.current?.focus(), 30);
-    } else lastFocus.current?.focus?.();
+    }
   }, [paletteOpen]);
 
   const actions = useMemo<Action[]>(() => {
@@ -104,6 +106,7 @@ export function CommandPalette() {
           onMouseDown={(e) => e.target === e.currentTarget && setPaletteOpen(false)}
         >
           <motion.div
+            ref={dialogRef}
             role="dialog" aria-modal="true" aria-label="Command palette"
             className="ub-panel w-full max-w-xl overflow-hidden shadow-2xl shadow-black/60"
             initial={{ y: 16, scale: 0.98 }} animate={{ y: 0, scale: 1 }} exit={{ y: 10, scale: 0.98 }}

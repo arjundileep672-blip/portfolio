@@ -38,7 +38,7 @@ function AmbientStarfield({ count, reducedMotion }: { count: number; reducedMoti
 
   return (
     <points ref={pointsRef} raycast={() => null}>
-      <bufferGeometry>
+      <bufferGeometry key={count}>
         <bufferAttribute
           attach="attributes-position"
           count={count}

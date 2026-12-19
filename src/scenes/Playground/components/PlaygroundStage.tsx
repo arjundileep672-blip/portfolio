@@ -351,7 +351,7 @@ export function PlaygroundStage({
       {/* Dynamic Orbital Particle Field controlled by Particle Density slider */}
       {visibleParticleCount > 0 && (
         <points ref={ambientParticlesRef} raycast={() => null}>
-          <bufferGeometry drawRange={{ start: 0, count: visibleParticleCount }}>
+          <bufferGeometry key={maxParticles} drawRange={{ start: 0, count: visibleParticleCount }}>
             <bufferAttribute
               attach="attributes-position"
               count={maxParticles}

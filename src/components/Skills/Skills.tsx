@@ -37,7 +37,6 @@ function NodeMap({
       {/* Live Inspector Bar */}
       <div
         className="flex min-h-[76px] flex-col justify-between gap-3 border-b border-noir-line bg-noir-bg/90 px-4 py-4 sm:flex-row sm:items-center sm:px-6"
-        aria-live="polite"
       >
         {active ? (
           <>
@@ -48,40 +47,57 @@ function NodeMap({
                   style={{ backgroundColor: activeCategory?.color ?? '#D97796' }}
                   aria-hidden
                 />
-                <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-noir-muted">
+                <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-noir-secondary">
                   {activeCategory?.label}
                 </span>
                 <span className="font-display text-base font-semibold text-noir-ivory sm:text-lg">
                   {active.name}
                 </span>
+                {selected?.id === active.id && (
+                  <span className="border border-noir-rose/60 px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.12em] text-noir-rose">
+                    Pinned
+                  </span>
+                )}
               </div>
-              <p className="mt-1 text-sm text-noir-ivory/80">{active.description}</p>
+              <p className="mt-1 text-sm text-noir-ivory/85">{active.description}</p>
             </div>
 
-            {connectedSkills.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="mr-1 font-mono text-[10px] uppercase tracking-[0.16em] text-noir-muted">
-                  Linked:
-                </span>
-                {connectedSkills.map((rel) => (
-                  <button
-                    key={rel.id}
-                    type="button"
-                    onClick={() => onSelect(rel)}
-                    className="ub-btn !min-h-[32px] border-noir-rose/45 !px-2.5 !py-1 !text-[10px] text-noir-rose hover:border-noir-rose"
-                  >
-                    ↳ {rel.name}
-                  </button>
-                ))}
-              </div>
-            )}
+            <div className="flex flex-wrap items-center gap-1.5">
+              {connectedSkills.length > 0 && (
+                <>
+                  <span className="mr-1 font-mono text-[11px] uppercase tracking-[0.14em] text-noir-secondary">
+                    Linked:
+                  </span>
+                  {connectedSkills.map((rel) => (
+                    <button
+                      key={rel.id}
+                      type="button"
+                      onClick={() => onSelect(rel)}
+                      className="ub-btn !min-h-[34px] border-noir-rose/55 !px-2.5 !py-1 !text-[11px] text-noir-rose hover:border-noir-rose"
+                    >
+                      ↳ {rel.name}
+                    </button>
+                  ))}
+                </>
+              )}
+              {selected && (
+                <button
+                  type="button"
+                  onClick={() => onSelect(null)}
+                  aria-label="Clear selected skill"
+                  className="ub-btn !min-h-[34px] !px-2.5 !py-1 !text-[11px]"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
           </>
         ) : (
           <div className="flex w-full items-center justify-between gap-4">
-            <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-noir-muted">
+            <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-noir-secondary">
               Hover, tap, or tab to any technology node to trace cluster links
             </span>
-            <span className="hidden font-mono text-[10px] uppercase tracking-[0.18em] text-noir-rose sm:inline">
+            <span className="hidden font-mono text-[11px] uppercase tracking-[0.18em] text-noir-rose sm:inline">
               {allSkills.length} ACTIVE NODES
             </span>
           </div>
@@ -132,7 +148,7 @@ function NodeMap({
                         : isLinked
                         ? 'border-noir-rose/80 bg-noir-rose/15 text-noir-rose'
                         : isDimmed
-                        ? 'border-noir-line/70 bg-noir-bg/40 text-noir-ivory/45 hover:text-noir-ivory'
+                        ? 'border-noir-line/80 bg-noir-bg/55 text-noir-ivory/70 hover:text-noir-ivory'
                         : 'border-noir-line bg-noir-bg text-noir-ivory hover:border-noir-ivory/50'
                     }`}
                   >

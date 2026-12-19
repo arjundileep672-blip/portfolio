@@ -25,17 +25,13 @@ export function Contact() {
     const el = sectionRef.current;
     if (!el || !interactive) return;
 
-    let rect = el.getBoundingClientRect();
     let raf = 0;
-    let clientX = rect.left + rect.width * 0.5;
-    let clientY = rect.top + rect.height * 0.5;
-
-    const updateRect = () => {
-      rect = el.getBoundingClientRect();
-    };
+    let clientX = 0;
+    let clientY = 0;
 
     const flush = () => {
       raf = 0;
+      const rect = el.getBoundingClientRect();
       const x = clientX - rect.left;
       const y = clientY - rect.top;
       el.style.setProperty('--cx', `${x}px`);
@@ -48,11 +44,9 @@ export function Contact() {
       if (!raf) raf = requestAnimationFrame(flush);
     };
 
-    window.addEventListener('resize', updateRect, { passive: true });
     el.addEventListener('pointermove', onMove, { passive: true });
     return () => {
       if (raf) cancelAnimationFrame(raf);
-      window.removeEventListener('resize', updateRect);
       el.removeEventListener('pointermove', onMove);
     };
   }, [interactive]);
@@ -115,7 +109,7 @@ export function Contact() {
       <div className="relative z-10 flex flex-1 flex-col justify-between gap-16">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <SectionTag index="04" label="Contact" />
-          <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-noir-muted">
+          <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-noir-secondary">
             <span className="h-1.5 w-1.5 animate-pulseDot rounded-full bg-noir-rose" aria-hidden />
             {site.status}
           </span>
@@ -126,7 +120,7 @@ export function Contact() {
           id="contact-title"
           as="h2"
           lines={["LET'S", 'BUILD.']}
-          className="select-none font-display font-black uppercase leading-[0.84] tracking-tightest"
+          className="select-none font-display font-black uppercase leading-[0.94] tracking-tightest"
           style={{ fontSize: 'clamp(2.85rem, 15.2vw, 16.5rem)' }}
           renderLine={(line) =>
             line.split('').map((ch, idx) => (
@@ -134,7 +128,7 @@ export function Contact() {
                 key={idx}
                 className={`inline-block ${ch === '.' ? 'text-noir-rose' : 'text-noir-ivory'} ${
                   interactive
-                    ? 'transition-transform duration-300 ease-out hover:-translate-y-2 hover:text-noir-rose'
+                    ? 'transition-colors duration-300 ease-out hover:text-noir-rose'
                     : ''
                 }`}
               >

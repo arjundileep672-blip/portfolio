@@ -107,6 +107,10 @@ export default function WireSimulator() {
   const [keyChanged, setKeyChanged] = useState(false);
 
   const [peerBOnline, setPeerBOnline] = useState(true);
+  const peerBOnlineRef = useRef(true);
+  useEffect(() => {
+    peerBOnlineRef.current = peerBOnline;
+  }, [peerBOnline]);
   const [relayFrames, setRelayFrames] = useState<RelayFrame[]>([]);
   const [relayUptimeCount, setRelayUptimeCount] = useState(1);
   const [relayLog, setRelayLog] = useState<string>('Relay boot #1 · RAM rooms only · 0 disk writes');
@@ -171,13 +175,14 @@ export default function WireSimulator() {
       const ciphertextB64 = toBase64(boxed);
 
       // Update sender local SQLite DB
+      const bOnline = peerBOnlineRef.current;
       const localEntry: LocalMessage = {
         id,
         from,
         kind,
         text: plain,
         attachmentMeta,
-        status: !peerBOnline && from === 'A' ? 'queued' : 'delivered',
+        status: !bOnline && from === 'A' ? 'queued' : 'delivered',
         ts,
         noncePreview: nonceB64.slice(0, 12),
       };
@@ -190,10 +195,13 @@ export default function WireSimulator() {
         setBobDb((prev) => [...prev, localEntry]);
       }
 
-      if (!peerBOnline && from === 'A') {
+      if (!bOnline && from === 'A') {
         if (!existingId) {
-          setOutbox((q) => [...q, { id, plain, kind, attachmentMeta, from }]);
-          setRelayLog(`Peer B offline · Ciphertext queued locally in Alice SQLite (${qCountLabel(outbox.length + 1)})`);
+          setOutbox((q) => {
+            const next = [...q, { id, plain, kind, attachmentMeta, from }];
+            setRelayLog(`Peer B offline · Ciphertext queued locally in Alice SQLite (${qCountLabel(next.length)})`);
+            return next;
+          });
         }
         return;
       }
@@ -269,22 +277,31 @@ export default function WireSimulator() {
         setBobDb((prev) => prev.map((m) => (m.id === id ? { ...m, status: 'read' } : m)));
       }
     },
-    [keyA, keyB, roomHash, peerBOnline, outbox.length],
+    [keyA, keyB, roomHash],
   );
 
-  // Flush offline SQLite outbox once Peer B reconnects
+  // Flush offline SQLite outbox automatically once Peer B is online and key is verified
+  useEffect(() => {
+    if (!peerBOnline || keyChanged || outbox.length === 0) return;
+    peerBOnlineRef.current = true;
+    const pending = [...outbox];
+    setOutbox([]);
+    setRelayLog(`Peer B reconnected · Flushing ${pending.length} queued SQLite message(s)`);
+    pending.forEach((item) => transmit(item.from, item.plain, item.kind, item.id, item.attachmentMeta));
+  }, [peerBOnline, keyChanged, outbox, transmit]);
+
   const togglePeerB = () => {
     const nextOnline = !peerBOnline;
+    peerBOnlineRef.current = nextOnline;
     setPeerBOnline(nextOnline);
-    if (nextOnline && outbox.length > 0 && !keyChanged) {
-      const pending = [...outbox];
-      setOutbox([]);
-      setRelayLog(`Peer B reconnected · Flushing ${pending.length} queued SQLite message(s)`);
-      window.setTimeout(() => {
-        pending.forEach((item) => transmit(item.from, item.plain, item.kind, item.id, item.attachmentMeta));
-      }, 120);
+    if (nextOnline) {
+      if (outbox.length > 0 && keyChanged) {
+        setRelayLog(`Peer B online · ${outbox.length} queued message(s) paused until safety number re-verified`);
+      } else if (outbox.length === 0) {
+        setRelayLog('Peer B online · WebSocket stream restored');
+      }
     } else {
-      setRelayLog(nextOnline ? 'Peer B online · WebSocket stream restored' : 'Peer B disconnected · Offline queue armed');
+      setRelayLog('Peer B disconnected · Offline queue armed');
     }
   };
 
@@ -296,15 +313,17 @@ export default function WireSimulator() {
     transmit('A', 'Handshake complete — verify the 60-digit safety number.', 'msg');
   }, [ready, keyA, keyB, roomHash, transmit]);
 
+  const composerBlocked = (sender === 'A' && keyChanged) || (sender === 'B' && !peerBOnline);
+
   const handleSend = (e: FormEvent) => {
     e.preventDefault();
-    if (!draft.trim() || (sender === 'A' && keyChanged)) return;
+    if (!draft.trim() || composerBlocked) return;
     transmit(sender, draft.trim(), 'msg');
     setDraft('');
   };
 
   const handleSendPhoto = () => {
-    if (sender === 'A' && keyChanged) return;
+    if (composerBlocked) return;
     const tag = `capture_${String(msgSeq.current).padStart(2, '0')}.jpg (simulated 184 KB)`;
     transmit(sender, 'Encrypted photo attachment payload', 'photo', undefined, tag);
   };
@@ -346,10 +365,10 @@ export default function WireSimulator() {
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-noir-wineLine/80 bg-noir-bg/85 px-4 py-3 sm:px-5">
         <div className="flex flex-wrap items-center gap-2.5">
           <Lock size={13} className="text-noir-rose" aria-hidden />
-          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-noir-rose sm:text-[11px]">
+          <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-noir-rose">
             WIRE // LIVE TWEETNACL E2EE SIMULATOR
           </span>
-          <span className="border border-noir-wineLine px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.14em] text-noir-secondary">
+          <span className="border border-noir-wineLine px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.12em] text-noir-secondary">
             X25519 · XSALSA20-POLY1305 · SHA-256
           </span>
         </div>
@@ -358,7 +377,7 @@ export default function WireSimulator() {
           <button
             type="button"
             onClick={togglePeerB}
-            className="ub-btn !min-h-[34px] !px-2.5 !py-1 !text-[10px]"
+            className="ub-btn !min-h-[36px] !px-2.5 !py-1 !text-[11px]"
             aria-pressed={!peerBOnline}
           >
             {peerBOnline ? <Wifi size={12} className="text-noir-rose" aria-hidden /> : <WifiOff size={12} aria-hidden />}
@@ -367,7 +386,7 @@ export default function WireSimulator() {
           <button
             type="button"
             onClick={handleRestartRelay}
-            className="ub-btn !min-h-[34px] !px-2.5 !py-1 !text-[10px]"
+            className="ub-btn !min-h-[36px] !px-2.5 !py-1 !text-[11px]"
           >
             <RefreshCw size={12} aria-hidden />
             <span>Restart Relay</span>
@@ -375,7 +394,7 @@ export default function WireSimulator() {
           <button
             type="button"
             onClick={handleRotatePeerBKey}
-            className="ub-btn !min-h-[34px] !px-2.5 !py-1 !text-[10px]"
+            className="ub-btn !min-h-[36px] !px-2.5 !py-1 !text-[11px]"
           >
             <KeyRound size={12} aria-hidden />
             <span>Rotate Key</span>
@@ -397,7 +416,7 @@ export default function WireSimulator() {
               onChange={(e) => setRoomToken(e.target.value)}
               className="h-9 min-w-0 flex-1 border border-noir-wineLine bg-noir-deep px-3 font-mono text-xs text-noir-ivory focus:border-noir-rose focus:outline-none"
             />
-            <span className="truncate font-mono text-[10px] text-noir-rose" title={roomHash}>
+            <span className="truncate font-mono text-[11px] text-noir-rose" title={roomHash}>
               {roomHash ? `#${roomHash.slice(0, 14)}…` : 'hashing…'}
             </span>
           </div>
@@ -408,20 +427,26 @@ export default function WireSimulator() {
             <span className="ub-label block">
               60-Digit Safety Number {keyChanged ? '— MISMATCH DETECTED' : verified ? '— VERIFIED' : ''}
             </span>
-            <p
-              className={`mt-1 break-all font-mono text-[11px] leading-relaxed tracking-wider sm:text-xs ${
+            <div
+              className={`mt-1 flex flex-wrap gap-x-2 gap-y-0.5 font-mono text-[11px] leading-relaxed tracking-wider sm:text-xs ${
                 keyChanged ? 'text-[#FF8AA3]' : 'text-noir-ivory/90'
               }`}
             >
-              {safetyNumber || 'Deriving X25519 fingerprint…'}
-            </p>
+              {safetyNumber
+                ? safetyNumber.split(' ').map((group, idx) => (
+                    <span key={idx} className="inline-block whitespace-nowrap">
+                      {group}
+                    </span>
+                  ))
+                : 'Deriving X25519 fingerprint…'}
+            </div>
           </div>
           <button
             type="button"
             onClick={handleVerifyKey}
             className={`shrink-0 ${
               keyChanged ? 'ub-cta-primary' : 'ub-btn'
-            } inline-flex min-h-[36px] items-center justify-center gap-1.5 px-3 font-mono text-[10px] uppercase tracking-[0.14em]`}
+            } inline-flex min-h-[36px] items-center justify-center gap-1.5 px-3 font-mono text-[11px] uppercase tracking-[0.14em]`}
           >
             {keyChanged ? <AlertTriangle size={12} aria-hidden /> : <ShieldCheck size={12} className="text-noir-rose" aria-hidden />}
             <span>{keyChanged ? 'Re-verify Key' : verified ? 'Verified' : 'Verify Key'}</span>
@@ -448,11 +473,11 @@ export default function WireSimulator() {
       <div className="grid gap-px bg-noir-wineLine/80 lg:grid-cols-12">
         {/* Peer A (Alice) Local SQLite + Textual TUI */}
         <div className="flex flex-col bg-noir-deep lg:col-span-4">
-          <div className="flex items-center justify-between border-b border-noir-wineLine/70 px-3.5 py-2 font-mono text-[10px] uppercase tracking-[0.16em]">
+          <div className="flex items-center justify-between border-b border-noir-wineLine/70 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em]">
             <span className="text-noir-rose">Peer A · Alice (SQLite)</span>
             <span className="text-noir-secondary">{aliceDb.length} rows</span>
           </div>
-          <div className="h-56 space-y-2 overflow-y-auto p-3 font-mono text-xs" data-lenis-prevent>
+          <div className="max-h-56 min-h-[124px] space-y-2 overflow-y-auto p-3 font-mono text-xs lg:h-56" data-lenis-prevent>
             {aliceDb.map((m) => (
               <div
                 key={`a-${m.id}`}
@@ -462,7 +487,7 @@ export default function WireSimulator() {
                     : 'mr-4 border-noir-wineLine bg-noir-bg/80 text-noir-ivory/85'
                 }`}
               >
-                <div className="flex items-center justify-between gap-2 text-[9px] uppercase text-noir-secondary">
+                <div className="flex items-center justify-between gap-2 text-[11px] uppercase text-noir-secondary">
                   <span>{m.from === 'A' ? 'You' : 'Peer B'} · {m.ts}</span>
                   {m.from === 'A' && (
                     <span className="inline-flex items-center gap-1 text-noir-rose">
@@ -472,7 +497,7 @@ export default function WireSimulator() {
                   )}
                 </div>
                 {m.kind === 'photo' && (
-                  <div className="mt-1 inline-flex items-center gap-1.5 text-[10px] text-noir-rose">
+                  <div className="mt-1 inline-flex items-center gap-1.5 text-[11px] text-noir-rose">
                     <ImageIcon size={11} aria-hidden />
                     <span>{m.attachmentMeta}</span>
                   </div>
@@ -485,19 +510,19 @@ export default function WireSimulator() {
 
         {/* Center Zero-Knowledge Docker WebSocket Relay (RAM Only) */}
         <div className="flex flex-col bg-noir-bg/90 lg:col-span-4">
-          <div className="flex items-center justify-between border-b border-noir-wineLine/70 px-3.5 py-2 font-mono text-[10px] uppercase tracking-[0.16em]">
+          <div className="flex items-center justify-between border-b border-noir-wineLine/70 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em]">
             <span className="inline-flex items-center gap-1.5 text-noir-ivory">
               <Server size={11} className="text-noir-rose" aria-hidden />
               Docker WS Relay (RAM)
             </span>
             <span className="text-noir-secondary">Boot #{relayUptimeCount}</span>
           </div>
-          <div className="border-b border-noir-wineLine/60 px-3.5 py-2 font-mono text-[10px] text-noir-secondary">
+          <div className="border-b border-noir-wineLine/60 px-3.5 py-2 font-mono text-[11px] text-noir-secondary">
             {relayLog}
           </div>
-          <div className="h-48 space-y-2 overflow-y-auto p-3 font-mono text-[10px]" data-lenis-prevent>
+          <div className="max-h-56 min-h-[124px] space-y-2 overflow-y-auto p-3 font-mono text-[11px] lg:h-48" data-lenis-prevent>
             {relayFrames.length === 0 ? (
-              <p className="py-8 text-center text-noir-secondary/70">
+              <p className="py-8 text-center text-noir-secondary">
                 In-memory buffer empty. Zero disk persistence.
               </p>
             ) : (
@@ -512,7 +537,7 @@ export default function WireSimulator() {
                   <p className="mt-1 truncate text-noir-secondary">
                     room:{f.roomHash}… nonce:{f.nonceB64.slice(0, 14)}…
                   </p>
-                  <p className="mt-0.5 break-all text-noir-ivory/75">
+                  <p className="mt-0.5 break-all text-noir-ivory/80">
                     ct:{f.ciphertextB64.slice(0, 44)}…
                   </p>
                 </div>
@@ -523,13 +548,13 @@ export default function WireSimulator() {
 
         {/* Peer B (Bob) Local SQLite + Textual TUI */}
         <div className="flex flex-col bg-noir-deep lg:col-span-4">
-          <div className="flex items-center justify-between border-b border-noir-wineLine/70 px-3.5 py-2 font-mono text-[10px] uppercase tracking-[0.16em]">
+          <div className="flex items-center justify-between border-b border-noir-wineLine/70 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em]">
             <span className={peerBOnline ? 'text-noir-rose' : 'text-noir-secondary'}>
               Peer B · Bob ({peerBOnline ? 'Online' : 'Offline'})
             </span>
             <span className="text-noir-secondary">{bobDb.length} rows</span>
           </div>
-          <div className="h-56 space-y-2 overflow-y-auto p-3 font-mono text-xs" data-lenis-prevent>
+          <div className="max-h-56 min-h-[124px] space-y-2 overflow-y-auto p-3 font-mono text-xs lg:h-56" data-lenis-prevent>
             {bobDb.map((m) => (
               <div
                 key={`b-${m.id}`}
@@ -539,12 +564,12 @@ export default function WireSimulator() {
                     : 'mr-4 border-noir-wineLine bg-noir-bg/80 text-noir-ivory/85'
                 }`}
               >
-                <div className="flex items-center justify-between gap-2 text-[9px] uppercase text-noir-secondary">
+                <div className="flex items-center justify-between gap-2 text-[11px] uppercase text-noir-secondary">
                   <span>{m.from === 'B' ? 'You' : 'Peer A'} · {m.ts}</span>
                   <span className="text-noir-rose">decrypted</span>
                 </div>
                 {m.kind === 'photo' && (
-                  <div className="mt-1 inline-flex items-center gap-1.5 text-[10px] text-noir-rose">
+                  <div className="mt-1 inline-flex items-center gap-1.5 text-[11px] text-noir-rose">
                     <ImageIcon size={11} aria-hidden />
                     <span>{m.attachmentMeta}</span>
                   </div>
@@ -566,7 +591,7 @@ export default function WireSimulator() {
             type="button"
             onClick={() => setSender('A')}
             aria-pressed={sender === 'A'}
-            className="ub-btn !min-h-[38px] !px-2.5 !py-1 !text-[10px]"
+            className="ub-btn !min-h-[38px] !px-2.5 !py-1 !text-[11px]"
           >
             As Alice
           </button>
@@ -574,7 +599,7 @@ export default function WireSimulator() {
             type="button"
             onClick={() => setSender('B')}
             aria-pressed={sender === 'B'}
-            className="ub-btn !min-h-[38px] !px-2.5 !py-1 !text-[10px]"
+            className="ub-btn !min-h-[38px] !px-2.5 !py-1 !text-[11px]"
           >
             As Bob
           </button>
@@ -584,21 +609,23 @@ export default function WireSimulator() {
           type="text"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          disabled={!ready || (sender === 'A' && keyChanged)}
+          disabled={!ready || composerBlocked}
           placeholder={
             sender === 'A' && keyChanged
               ? 'Blocked: re-verify Peer B safety number above…'
+              : sender === 'B' && !peerBOnline
+              ? 'Peer B is offline — reconnect Peer B or switch to Alice to queue…'
               : `Encrypt & send as ${sender === 'A' ? 'Alice' : 'Bob'} (XSalsa20-Poly1305)…`
           }
           aria-label="Encrypted message input"
-          className="h-10 min-w-0 flex-1 border border-noir-wineLine bg-noir-deep px-3 font-mono text-xs text-noir-ivory placeholder:text-noir-secondary/60 focus:border-noir-rose focus:outline-none disabled:opacity-50"
+          className="h-10 min-w-0 flex-1 border border-noir-wineLine bg-noir-deep px-3 font-mono text-xs text-noir-ivory placeholder:text-noir-secondary/80 focus:border-noir-rose focus:outline-none disabled:opacity-50"
         />
 
         <div className="flex shrink-0 gap-2">
           <button
             type="button"
             onClick={handleSendPhoto}
-            disabled={!ready || (sender === 'A' && keyChanged)}
+            disabled={!ready || composerBlocked}
             className="ub-btn h-10 !px-3"
             aria-label="Send encrypted photo attachment"
           >
@@ -607,7 +634,7 @@ export default function WireSimulator() {
           </button>
           <button
             type="submit"
-            disabled={!ready || !draft.trim() || (sender === 'A' && keyChanged)}
+            disabled={!ready || !draft.trim() || composerBlocked}
             className="ub-cta-primary inline-flex h-10 items-center justify-center gap-1.5 px-4 font-mono text-xs font-semibold uppercase tracking-[0.14em] disabled:opacity-45"
           >
             <Send size={13} aria-hidden />

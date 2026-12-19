@@ -366,6 +366,24 @@
     }
   }
 
+  @keyframes galleryFloat {
+    0%, 100% {
+      transform: translate3d(0, calc(var(--float-amp, 6px) * -1), 0);
+    }
+    50% {
+      transform: translate3d(0, var(--float-amp, 6px), 0);
+    }
+  }
+
+  .gallery-float {
+    animation: galleryFloat var(--float-dur, 8s) ease-in-out var(--float-delay, 0s) infinite;
+  }
+
+  .gallery-float:hover,
+  .gallery-float:focus-within {
+    animation-play-state: paused;
+  }
+
   .grid-lines {
     background-image:
       linear-gradient(to right, rgba(66, 40, 54, 0.52) 1px, transparent 1px),
@@ -403,8 +421,6 @@
   #home { background-color: #160d13; }
   #about { background-color: #f1e8e7; }
   #projects { background-color: #321b28; }
-  #research { background-color: #1e1019; }
-  #experiments { background-color: #160d13; }
   #skills { background-color: #1b0f17; }
   #contact, #site-footer { background-color: #100a0e; }
 }

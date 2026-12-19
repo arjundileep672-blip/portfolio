@@ -3,6 +3,7 @@ import { ArrowRight, CornerDownLeft, ExternalLink, Search, Sparkles, RotateCcw, 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useUnbound } from '@/context/UnboundContext';
 import { navItems, site, socialHref } from '@/data/site';
+import { GALLERY_EXHIBITS } from '@/data/gallery';
 import { projects } from '@/data/projects';
 
 interface Action {
@@ -15,7 +16,7 @@ interface Action {
 }
 
 export function CommandPalette() {
-  const { paletteOpen, setPaletteOpen, setTerminalOpen, scrollTo, resetHero, unleash } = useUnbound();
+  const { paletteOpen, setPaletteOpen, setTerminalOpen, openProject, scrollTo, resetHero, unleash } = useUnbound();
   const [q, setQ] = useState('');
   const [sel, setSel] = useState(0);
   const input = useRef<HTMLInputElement>(null);
@@ -48,6 +49,14 @@ export function CommandPalette() {
     const close = (fn: () => void) => () => { setPaletteOpen(false); setTimeout(fn, 60); };
     const a: Action[] = [
       ...navItems.map((n) => ({ id: `go-${n.id}`, label: `Go to ${n.label}`, group: 'Navigate', icon: <Hash size={14} />, run: close(() => scrollTo(n.id)) })),
+      ...GALLERY_EXHIBITS.map((ex) => ({
+        id: `open-${ex.id}`,
+        label: `Open ${ex.title} (${ex.number})`,
+        group: 'Projects',
+        icon: <ExternalLink size={14} />,
+        keywords: `${ex.category} ${ex.tech.join(' ')}`,
+        run: close(() => openProject(ex.id)),
+      })),
       {
         id: 'terminal', label: 'Open System Console', group: 'Actions', icon: <TerminalSquare size={14} />, keywords: 'terminal shell cli console',
         run: close(() => setTerminalOpen(true)),
@@ -64,7 +73,7 @@ export function CommandPalette() {
       })),
     ];
     return a;
-  }, [scrollTo, resetHero, unleash, setPaletteOpen, setTerminalOpen]);
+  }, [scrollTo, openProject, resetHero, unleash, setPaletteOpen, setTerminalOpen]);
 
   const filtered = useMemo(() => {
     const t = q.trim().toLowerCase();

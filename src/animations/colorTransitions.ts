@@ -12,8 +12,6 @@ interface AtmoStop {
 const DARK_ATMO_STOPS: AtmoStop[] = [
   { id: 'home', bg: '#160D13', glow: 'rgba(217, 119, 150, 0.12)', glowOpacity: 0.6 },
   { id: 'projects', bg: '#321B28', glow: 'rgba(217, 119, 150, 0.18)', glowOpacity: 0.85 },
-  { id: 'research', bg: '#1E1019', glow: 'rgba(217, 119, 150, 0.12)', glowOpacity: 0.55 },
-  { id: 'experiments', bg: '#160D13', glow: 'rgba(217, 119, 150, 0.10)', glowOpacity: 0.5 },
   { id: 'skills', bg: '#1B0F17', glow: 'rgba(217, 119, 150, 0.09)', glowOpacity: 0.45 },
   { id: 'contact', bg: '#100A0E', glow: 'rgba(217, 119, 150, 0.13)', glowOpacity: 0.65 },
   { id: 'site-footer', bg: '#100A0E', glow: 'rgba(217, 119, 150, 0.16)', glowOpacity: 0.75 },

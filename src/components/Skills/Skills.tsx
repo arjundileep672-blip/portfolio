@@ -177,12 +177,12 @@ export function Skills() {
         className="pointer-events-none absolute right-[4vw] top-8 hidden select-none lg:block"
       >
         <span className="font-display text-[14rem] font-black leading-none tracking-tightest text-outline opacity-30">
-          05
+          03
         </span>
       </ParallaxLayer>
 
       <div className="section-pad relative z-10">
-        <SectionTag index="05" label="Stack" annotation="21 NODES · 6 CLUSTERS" />
+        <SectionTag index="03" label="Stack" annotation="21 NODES · 6 CLUSTERS" />
         <div className="mt-8 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
           <SplitReveal
             id="skills-title"
@@ -217,7 +217,7 @@ export function Skills() {
       <div className="section-pad relative z-10 mt-10">
         {view === 'universe' ? (
           <SimulationPlate
-            plate="05"
+            plate="03"
             title="SKILLS CONSTELLATION"
             spec="WEBGL2 · 6 CLUSTERS · 21 NODES"
           >

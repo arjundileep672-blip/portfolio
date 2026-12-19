@@ -1,7 +1,30 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import Lenis from 'lenis';
+import { isGalleryExhibitId, type GalleryExhibitId } from '@/data/gallery';
 import { usePrefersReducedMotion } from '@/hooks/useDevice';
 import { connectLenisToScrollTrigger, scheduleScrollRefresh } from '@/animations/scrollConfig';
+
+export interface GalleryPan {
+  x: number;
+  y: number;
+}
+
+function readProjectIdFromPath(): GalleryExhibitId | null {
+  if (typeof window === 'undefined') return null;
+  const match = window.location.pathname.match(/^\/projects\/([^/]+)\/?$/);
+  if (!match) return null;
+  const candidate = match[1];
+  return isGalleryExhibitId(candidate) ? candidate : null;
+}
 
 interface UnboundState {
   /** Smoothly scroll to a section id (or 'top'). */
@@ -14,6 +37,13 @@ interface UnboundState {
   setPaletteOpen: (v: boolean) => void;
   terminalOpen: boolean;
   setTerminalOpen: (v: boolean) => void;
+  activeProjectId: GalleryExhibitId | null;
+  openProject: (id: GalleryExhibitId) => void;
+  closeProject: () => void;
+  lastClosedProjectId: GalleryExhibitId | null;
+  clearLastClosedProject: () => void;
+  galleryPan: GalleryPan;
+  setGalleryPan: (pan: GalleryPan) => void;
   toast: (msg: string) => void;
   toastMsg: string | null;
   loaded: boolean;
@@ -30,13 +60,21 @@ export function UnboundProvider({ children }: { children: ReactNode }) {
   const [secretSignal, setSecret] = useState(0);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [terminalOpen, setTerminalOpen] = useState(false);
+  const [activeProjectId, setActiveProjectId] = useState<GalleryExhibitId | null>(readProjectIdFromPath);
+  const [lastClosedProjectId, setLastClosedProjectId] = useState<GalleryExhibitId | null>(null);
+  const [galleryPan, setGalleryPan] = useState<GalleryPan>({ x: 0, y: 0 });
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
   const toastTimer = useRef<number>();
+  const savedScrollY = useRef<number>(0);
 
   useEffect(() => {
     if (reduced) return;
-    const l = new Lenis({ duration: 1.15, smoothWheel: true, prevent: (node) => !!node.closest?.('[data-lenis-prevent]') });
+    const l = new Lenis({
+      duration: 1.15,
+      smoothWheel: true,
+      prevent: (node) => !!node.closest?.('[data-lenis-prevent]'),
+    });
     const disconnect = connectLenisToScrollTrigger(l);
     setLenis(l);
     return () => {
@@ -46,20 +84,38 @@ export function UnboundProvider({ children }: { children: ReactNode }) {
     };
   }, [reduced]);
 
-  // Lock scroll while loading / palette / console drawer is open.
+  // Sync browser Back/Forward navigation with focused project pages
   useEffect(() => {
-    const lock = !loaded || paletteOpen || terminalOpen;
+    const onPopState = () => {
+      const nextId = readProjectIdFromPath();
+      setActiveProjectId((prev) => {
+        if (prev && !nextId) {
+          setLastClosedProjectId(prev);
+        }
+        return nextId;
+      });
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  // Lock scroll while loading / palette / console drawer / focused project page is open.
+  useEffect(() => {
+    const lock = !loaded || paletteOpen || terminalOpen || activeProjectId !== null;
     if (lenis) (lock ? lenis.stop() : lenis.start());
     document.documentElement.style.overflow = lock ? 'hidden' : '';
     if (!lock) scheduleScrollRefresh(140);
-  }, [loaded, paletteOpen, terminalOpen, lenis]);
+  }, [loaded, paletteOpen, terminalOpen, activeProjectId, lenis]);
 
   // Toggle console drawer with Ctrl+` / Cmd+` outside form fields.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && (e.key === '`' || e.code === 'Backquote')) {
         const target = e.target as HTMLElement | null;
-        if (target && (target.tagName === 'TEXTAREA' || (target.tagName === 'INPUT' && target.id !== 'terminal-input'))) {
+        if (
+          target &&
+          (target.tagName === 'TEXTAREA' || (target.tagName === 'INPUT' && target.id !== 'terminal-input'))
+        ) {
           return;
         }
         e.preventDefault();
@@ -71,8 +127,56 @@ export function UnboundProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  const openProject = useCallback(
+    (id: GalleryExhibitId) => {
+      window.dispatchEvent(new CustomEvent('unbound:cursor', { detail: null }));
+      if (!activeProjectId) {
+        savedScrollY.current = window.scrollY;
+      }
+      setActiveProjectId(id);
+      setLastClosedProjectId(null);
+      const targetPath = `/projects/${id}`;
+      if (window.location.pathname !== targetPath) {
+        window.history.pushState({ projectId: id }, '', targetPath);
+      }
+    },
+    [activeProjectId],
+  );
+
+  const closeProject = useCallback(() => {
+    window.dispatchEvent(new CustomEvent('unbound:cursor', { detail: null }));
+    setActiveProjectId((prev) => {
+      if (prev) setLastClosedProjectId(prev);
+      return null;
+    });
+    if (window.location.pathname.startsWith('/projects/')) {
+      window.history.pushState({}, '', '/#projects');
+    }
+    window.setTimeout(() => {
+      if (savedScrollY.current > 0) {
+        window.scrollTo({ top: savedScrollY.current, behavior: 'auto' });
+      }
+      scheduleScrollRefresh(180);
+    }, 60);
+  }, []);
+
+  const clearLastClosedProject = useCallback(() => setLastClosedProjectId(null), []);
+
   const scrollTo = useCallback(
     (id: string) => {
+      if (activeProjectId !== null) {
+        setActiveProjectId(null);
+        if (window.location.pathname.startsWith('/projects/')) {
+          window.history.pushState({}, '', id === 'top' || id === 'home' ? '/' : `/#${id}`);
+        }
+        window.setTimeout(() => {
+          const t = id === 'top' || id === 'home' ? 0 : document.getElementById(id);
+          if (t === null) return;
+          if (t === 0) window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+          else (t as HTMLElement).scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+        }, 80);
+        return;
+      }
       const target = id === 'top' || id === 'home' ? 0 : document.getElementById(id);
       if (target === null) return;
       if (lenis) lenis.scrollTo(target as number | HTMLElement, { offset: 0, duration: 1.4 });
@@ -83,7 +187,7 @@ export function UnboundProvider({ children }: { children: ReactNode }) {
       el?.setAttribute('tabindex', '-1');
       el?.focus({ preventScroll: true });
     },
-    [lenis, reduced],
+    [lenis, reduced, activeProjectId],
   );
 
   const toast = useCallback((msg: string) => {
@@ -100,8 +204,48 @@ export function UnboundProvider({ children }: { children: ReactNode }) {
   }, [toast]);
 
   const value = useMemo(
-    () => ({ scrollTo, heroResetSignal, resetHero, secretSignal, unleash, paletteOpen, setPaletteOpen, terminalOpen, setTerminalOpen, toast, toastMsg, loaded, setLoaded, lenis }),
-    [scrollTo, heroResetSignal, resetHero, secretSignal, unleash, paletteOpen, terminalOpen, toast, toastMsg, loaded, lenis],
+    () => ({
+      scrollTo,
+      heroResetSignal,
+      resetHero,
+      secretSignal,
+      unleash,
+      paletteOpen,
+      setPaletteOpen,
+      terminalOpen,
+      setTerminalOpen,
+      activeProjectId,
+      openProject,
+      closeProject,
+      lastClosedProjectId,
+      clearLastClosedProject,
+      galleryPan,
+      setGalleryPan,
+      toast,
+      toastMsg,
+      loaded,
+      setLoaded,
+      lenis,
+    }),
+    [
+      scrollTo,
+      heroResetSignal,
+      resetHero,
+      secretSignal,
+      unleash,
+      paletteOpen,
+      terminalOpen,
+      activeProjectId,
+      openProject,
+      closeProject,
+      lastClosedProjectId,
+      clearLastClosedProject,
+      galleryPan,
+      toast,
+      toastMsg,
+      loaded,
+      lenis,
+    ],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

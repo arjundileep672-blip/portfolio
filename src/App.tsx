@@ -10,8 +10,7 @@ import { Hero } from '@/components/Hero/Hero';
 import { About } from '@/components/About/About';
 import { Skills } from '@/components/Skills/Skills';
 import { Projects } from '@/components/Projects/Projects';
-import { Research } from '@/components/Research/Research';
-import { Experiments } from '@/components/Experiments/Experiments';
+import { ProjectPage } from '@/components/Projects/ProjectPage';
 import { Terminal } from '@/components/Terminal/Terminal';
 import { Contact } from '@/components/Contact/Contact';
 import { Footer, Toast } from '@/components/Footer/Footer';
@@ -62,12 +61,11 @@ function Shell() {
       <Navigation />
       <CommandPalette />
       <Terminal />
+      <ProjectPage />
       <main id="main" className="relative z-[1]">
         <Hero />
         <About />
         <Projects />
-        <Research />
-        <Experiments />
         <Skills />
         <Contact />
       </main>

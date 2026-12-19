@@ -97,7 +97,7 @@ export function Contact() {
         className="pointer-events-none absolute right-[4vw] top-24 hidden select-none lg:block"
       >
         <span className="font-display text-[13rem] font-black leading-none tracking-tightest text-outline opacity-30">
-          06
+          04
         </span>
       </ParallaxLayer>
 
@@ -114,7 +114,7 @@ export function Contact() {
 
       <div className="relative z-10 flex flex-1 flex-col justify-between gap-16">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <SectionTag index="06" label="Contact" />
+          <SectionTag index="04" label="Contact" />
           <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-noir-muted">
             <span className="h-1.5 w-1.5 animate-pulseDot rounded-full bg-noir-rose" aria-hidden />
             {site.status}

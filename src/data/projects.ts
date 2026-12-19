@@ -23,7 +23,7 @@ export interface Project {
   architecturePipeline?: string[];
   stack: string[];
   links: { demo: ProjectLink; source: ProjectLink };
-  scene?: 'satellite';
+  scene?: 'satellite' | 'wire';
 }
 
 /**
@@ -85,6 +85,56 @@ export const projects: Project[] = [
       source: { label: 'Source code', href: null },
     },
     scene: 'satellite',
+  },
+  {
+    id: 'wire',
+    index: '02',
+    title: 'Wire',
+    context: 'E2EE Terminal Messenger',
+    headline: 'END-TO-END ENCRYPTED MESSAGING. ZERO SERVER STORAGE.',
+    supportingText: 'Pair and chat across networks from the command line without accounts or a backend database.',
+    category: 'Applied Cryptography / Distributed Systems / CLI',
+    status: 'live',
+    summary:
+      'An end-to-end encrypted terminal messenger built in Python that lets users pair and chat across networks without accounts or server-side storage.',
+    description:
+      'Wire encrypts messages and photo attachments client-side using libsodium (X25519 key exchange and XSalsa20-Poly1305 authenticated encryption), paired with 60-digit safety-number verification and key-change protection. Local SQLite storage handles per-contact history, offline message queuing, automatic reconnection, and encrypted delivery receipts. Its containerized Docker WebSocket relay derives isolated multi-tenant rooms cryptographically from SHA-256 token hashes in memory—routing traffic with zero disk persistence, zero plaintext exposure, and seamless recovery across server restarts.',
+    problemStatement:
+      'Most messaging tools require phone numbers, persistent server databases, or central account graphs—exposing metadata and storing message histories outside the user’s control.',
+    proposedSolution:
+      'A zero-account terminal client backed by a stateless containerized WebSocket relay. Cryptographic room isolation derives channels from SHA-256 token hashes strictly in memory while all plaintext history, queuing, and delivery state live inside local SQLite on each peer.',
+    features: [
+      'Client-side X25519 key exchange & XSalsa20-Poly1305 authenticated encryption via PyNaCl (libsodium)',
+      'Encrypted text messages and photo attachments with per-message random nonces',
+      '60-digit safety-number verification and automatic key-change protection warnings',
+      'Local SQLite persistence for per-contact history, offline queuing, and encrypted delivery receipts',
+      'Automatic WebSocket reconnection and seamless recovery across relay restarts',
+      'Containerized Docker relay deriving isolated multi-tenant rooms from SHA-256 token hashes in memory',
+    ],
+    architecturePipeline: [
+      'Textual TUI',
+      'Safety Number Check',
+      'X25519 + XSalsa20-Poly1305',
+      'Local SQLite Queue',
+      'SHA-256 Room Hash',
+      'Docker WS Relay (RAM)',
+      'Encrypted Delivery Receipt',
+    ],
+    stack: [
+      'Python',
+      'asyncio',
+      'websockets',
+      'Textual',
+      'PyNaCl',
+      'libsodium',
+      'SQLite',
+      'Docker',
+    ],
+    links: {
+      demo: { label: 'Live demo', href: null },
+      source: { label: 'Source code', href: null },
+    },
+    scene: 'wire',
   },
 ];
 

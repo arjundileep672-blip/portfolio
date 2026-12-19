@@ -55,7 +55,14 @@ export function Cursor() {
       dot.current?.style.setProperty('opacity', '0');
       ring.current?.style.setProperty('opacity', '0');
     };
-    const onScene = (e: Event) => setSceneLabel((e as CustomEvent<string | null>).detail ?? null);
+    const onScene = (e: Event) => {
+      const detail = (e as CustomEvent<string | null>).detail ?? null;
+      setSceneLabel(detail);
+      if (detail === null) {
+        setLabel(null);
+        setHover(false);
+      }
+    };
     const pd = () => setDown(true);
     const pu = () => setDown(false);
 

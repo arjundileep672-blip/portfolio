@@ -412,7 +412,12 @@ export function ProjectPage() {
           className="fixed inset-0 z-[130] flex flex-col bg-noir-bg text-noir-ivory"
         >
           {/* Focused Project Sticky Top Chrome */}
-          <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-noir-wineLine bg-noir-deep/95 px-4 py-3 backdrop-blur-sm sm:px-8">
+          <motion.header
+            initial={reduced ? false : { y: -12, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ duration: reduced ? 0.05 : 0.34, ease: [0.22, 1, 0.36, 1] }}
+            className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-noir-wineLine bg-noir-deep/95 px-4 py-3 backdrop-blur-sm sm:px-8"
+          >
             <div className="flex items-center gap-3">
               <button
                 type="button"
@@ -451,7 +456,7 @@ export function ProjectPage() {
                 </button>
               )}
             </div>
-          </header>
+          </motion.header>
 
           {/* Scrollable Dedicated Exhibit Content (zero transforms on WebGL canvas) */}
           <div
@@ -460,7 +465,12 @@ export function ProjectPage() {
             className="flex-1 overflow-y-auto px-4 pb-20 pt-8 sm:px-8 lg:px-14"
           >
             <div className="mx-auto max-w-[1440px]">
-              <div className="mb-8 flex flex-col justify-between gap-4 border-b border-noir-wineLine/80 pb-6 lg:flex-row lg:items-end">
+              <motion.div
+                initial={reduced ? false : { y: 16, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ duration: reduced ? 0.05 : 0.42, delay: reduced ? 0 : 0.05, ease: [0.22, 1, 0.36, 1] }}
+                className="mb-8 flex flex-col justify-between gap-4 border-b border-noir-wineLine/80 pb-6 lg:flex-row lg:items-end"
+              >
                 <div>
                   <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em]">
                     <span className="text-noir-rose">EXHIBIT {exhibit.number}</span>
@@ -483,7 +493,7 @@ export function ProjectPage() {
                     <li key={t} className="chip">{t}</li>
                   ))}
                 </ul>
-              </div>
+              </motion.div>
 
               {renderBody(exhibit.id)}
             </div>

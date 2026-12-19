@@ -81,7 +81,7 @@ export function Navigation() {
       ref={headerRef}
       data-surface="dark"
       className={`fixed inset-x-0 top-0 z-50 border-b backdrop-blur-md transition-colors duration-300 ${
-        scrolled ? 'border-noir-line bg-noir-deep/96' : 'border-noir-line/70 bg-noir-deep/92'
+        scrolled ? 'border-noir-line bg-noir-deep/[0.96]' : 'border-noir-line/70 bg-noir-deep/[0.92]'
       }`}
       initial={reduced ? false : { y: -64, opacity: 0 }}
       animate={loaded ? { y: 0, opacity: 1 } : {}}

@@ -55,7 +55,7 @@ export function About() {
       id="about"
       data-surface="light"
       aria-labelledby="about-title"
-      className="relative overflow-hidden border-y border-noir-ivoryLine bg-[var(--ivory-bg,#F1E8E7)] text-noir-text section-pad py-24 outline-none sm:py-36 lg:py-44"
+      className="relative overflow-hidden border-y border-noir-ivoryLine bg-[var(--ivory-bg,#F1E8E7)] text-noir-text section-pad py-20 outline-none sm:py-28 lg:py-36"
     >
       <ParallaxLayer layer="bg" bleed className="pointer-events-none absolute inset-0">
         <ContourBackdrop variant="light" seed={2} density="sparse" />
@@ -81,7 +81,7 @@ export function About() {
           id="about-title"
           as="h2"
           segments={[
-            { text: 'Arjun Dileep', className: 'bg-noir-rose/25 px-1.5 py-0.5 text-noir-text' },
+            { text: 'Arjun Dileep', className: 'border-b-2 border-noir-roseDeep pb-0.5 text-noir-text' },
             { text: ' — engineering intelligent systems, deep learning research, and interactive software.' },
           ]}
           className="mt-10 max-w-[20ch] font-display font-medium leading-[1.08] tracking-[-0.035em] text-noir-text sm:mt-14"

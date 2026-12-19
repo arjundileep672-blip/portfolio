@@ -1,4 +1,4 @@
-import { lazy, useEffect, useMemo, useState } from 'react';
+import { lazy, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { scheduleScrollRefresh } from '@/animations/scrollConfig';
 import { ContourBackdrop } from '@/components/editorial/ContourBackdrop';
 import { SimulationPlate } from '@/components/editorial/SimulationPlate';
@@ -9,6 +9,13 @@ import type { SkillsUniverseProps } from '@/scenes/types';
 
 const SkillsUniverse = lazy(() => import('@/scenes/SkillsUniverse'));
 
+interface ArcPath {
+  id: string;
+  d: string;
+  x2: number;
+  y2: number;
+}
+
 function NodeMap({
   selected,
   onSelect,
@@ -17,6 +24,9 @@ function NodeMap({
   onSelect: (skill: Skill | null) => void;
 }) {
   const [hovered, setHovered] = useState<Skill | null>(null);
+  const [arcs, setArcs] = useState<ArcPath[]>([]);
+  const matrixRef = useRef<HTMLDivElement>(null);
+  const chipRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const active = selected ?? hovered;
 
   const connectedSkills = useMemo(() => {
@@ -31,6 +41,54 @@ function NodeMap({
   const activeCategory = active
     ? skillCategories.find((c) => c.id === active.category)
     : undefined;
+
+  useLayoutEffect(() => {
+    const compute = () => {
+      const container = matrixRef.current;
+      if (!container || !active || connectedSkills.length === 0) {
+        setArcs([]);
+        return;
+      }
+      const originEl = chipRefs.current[active.id];
+      if (!originEl) {
+        setArcs([]);
+        return;
+      }
+      const box = container.getBoundingClientRect();
+      const oRect = originEl.getBoundingClientRect();
+      const x1 = oRect.left + oRect.width / 2 - box.left;
+      const y1 = oRect.top + oRect.height / 2 - box.top;
+
+      const next: ArcPath[] = [];
+      connectedSkills.forEach((rel, idx) => {
+        const targetEl = chipRefs.current[rel.id];
+        if (!targetEl) return;
+        const tRect = targetEl.getBoundingClientRect();
+        const x2 = tRect.left + tRect.width / 2 - box.left;
+        const y2 = tRect.top + tRect.height / 2 - box.top;
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const dist = Math.hypot(dx, dy) || 1;
+        const bend = Math.min(44, dist * 0.16) * (idx % 2 === 0 ? 1 : -1);
+        const cx = (x1 + x2) / 2 - (dy / dist) * bend;
+        const cy = (y1 + y2) / 2 + (dx / dist) * bend;
+        next.push({
+          id: `${active.id}-${rel.id}`,
+          d: `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`,
+          x2,
+          y2,
+        });
+      });
+      setArcs(next);
+    };
+
+    compute();
+    const container = matrixRef.current;
+    if (!container) return;
+    const ro = new ResizeObserver(compute);
+    ro.observe(container);
+    return () => ro.disconnect();
+  }, [active, connectedSkills]);
 
   return (
     <div className="border border-noir-line bg-noir-deep">
@@ -104,8 +162,30 @@ function NodeMap({
         )}
       </div>
 
-      {/* Clustered Interactive Node Matrix */}
-      <div className="grid gap-px bg-noir-line sm:grid-cols-2 lg:grid-cols-3">
+      {/* Clustered Interactive Node Matrix with Live SVG Connection Arcs */}
+      <div ref={matrixRef} className="relative grid gap-px bg-noir-line sm:grid-cols-2 lg:grid-cols-3">
+        {arcs.length > 0 && (
+          <svg
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-[15] h-full w-full overflow-visible"
+          >
+            {arcs.map((arc) => (
+              <g key={arc.id}>
+                <path
+                  d={arc.d}
+                  pathLength={1}
+                  fill="none"
+                  stroke="#D97796"
+                  strokeWidth={1.35}
+                  strokeOpacity={0.78}
+                  className="skills-arc"
+                />
+                <circle cx={arc.x2} cy={arc.y2} r={2.5} fill="#E9A3B8" />
+              </g>
+            ))}
+          </svg>
+        )}
+
         {skillCategories.map((c) => (
           <div key={c.id} className="bg-noir-deep p-5 sm:p-6">
             <div className="flex items-center justify-between border-b border-noir-line/70 pb-3">
@@ -135,6 +215,9 @@ function NodeMap({
                 return (
                   <button
                     key={s.id}
+                    ref={(el) => {
+                      chipRefs.current[s.id] = el;
+                    }}
                     type="button"
                     onMouseEnter={() => setHovered(s)}
                     onMouseLeave={() => setHovered((prev) => (prev?.id === s.id ? null : prev))}
@@ -142,13 +225,13 @@ function NodeMap({
                     onBlur={() => setHovered((prev) => (prev?.id === s.id ? null : prev))}
                     onClick={() => onSelect(isSelected ? null : s)}
                     aria-pressed={isSelected}
-                    className={`inline-flex min-h-[44px] items-center gap-2 border px-3 py-1.5 font-mono text-xs tracking-wide transition-all duration-200 sm:min-h-[38px] ${
+                    className={`relative z-20 inline-flex min-h-[44px] items-center gap-2 border px-3 py-1.5 font-mono text-xs tracking-wide transition-all duration-200 sm:min-h-[38px] ${
                       isCurrent
                         ? 'border-noir-rose bg-noir-rose font-semibold text-noir-deep'
                         : isLinked
-                        ? 'border-noir-rose/80 bg-noir-rose/15 text-noir-rose'
+                        ? 'border-noir-rose/80 bg-[#2b1521] text-noir-rose'
                         : isDimmed
-                        ? 'border-noir-line/80 bg-noir-bg/55 text-noir-ivory/70 hover:text-noir-ivory'
+                        ? 'border-noir-line/80 bg-noir-deep text-noir-ivory/70 hover:text-noir-ivory'
                         : 'border-noir-line bg-noir-bg text-noir-ivory hover:border-noir-ivory/50'
                     }`}
                   >

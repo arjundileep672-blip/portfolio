@@ -88,6 +88,15 @@
     touch-action: pan-y !important;
   }
 
+  p {
+    text-wrap: pretty;
+  }
+
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
+
   ::selection { background: var(--noir-rose); color: var(--noir-deep); }
 
   :focus-visible {
@@ -109,6 +118,7 @@
   .ub-label {
     @apply font-mono text-[11px] uppercase tracking-[0.18em];
     color: var(--label-fg);
+    font-variant-numeric: tabular-nums;
   }
 
   .ub-btn {
@@ -171,14 +181,17 @@
   .display-xl {
     @apply font-display font-black uppercase leading-[0.84] tracking-tightest;
     font-size: clamp(2.35rem, 13.5vw, 15rem);
+    text-wrap: balance;
   }
   .display-lg {
     @apply font-display font-bold leading-[0.96] tracking-[-0.04em];
     font-size: clamp(1.75rem, 6vw, 5.6rem);
+    text-wrap: balance;
   }
   .display-md {
     @apply font-display font-medium leading-[1.04] tracking-[-0.03em];
     font-size: clamp(1.35rem, 3.4vw, 3rem);
+    text-wrap: balance;
   }
 
   .hairline { @apply border-noir-line; }
@@ -341,6 +354,17 @@
       transform: translate(-50%, -50%) scale(2.35);
       opacity: 0;
     }
+  }
+
+  @keyframes skillsArcDraw {
+    from { stroke-dashoffset: 1; opacity: 0.15; }
+    to { stroke-dashoffset: 0; opacity: 0.78; }
+  }
+
+  .skills-arc {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    animation: skillsArcDraw 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
 
   @keyframes galleryFloat {

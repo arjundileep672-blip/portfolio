@@ -42,6 +42,7 @@ function FloatingArtwork({
 }) {
   const { placement } = item;
   const dimmed = anyHovered && !isHovered;
+  const depthPx = Math.round(((placement.z + 20) / 52) * 14);
 
   const wrapperStyle: CSSProperties = {
     left: `calc(50% + ${placement.xPct}%)`,
@@ -64,6 +65,15 @@ function FloatingArtwork({
   return (
     <div className="pointer-events-none absolute" style={wrapperStyle}>
       <div className={reduced ? '' : 'gallery-float'}>
+        <div
+          style={
+            reduced
+              ? undefined
+              : {
+                  transform: `translate3d(calc(var(--gx, 0) * ${depthPx}px), calc(var(--gy, 0) * ${Math.round(depthPx * 0.65)}px), 0)`,
+                }
+          }
+        >
         <button
           ref={buttonRef}
           type="button"
@@ -97,6 +107,7 @@ function FloatingArtwork({
             </span>
           </div>
         </button>
+        </div>
       </div>
     </div>
   );
@@ -129,6 +140,26 @@ export function SpatialGallery() {
   });
   const wasDraggedRef = useRef(false);
   const rafRef = useRef<number>(0);
+  const parallaxTargetRef = useRef({ x: 0, y: 0 });
+  const parallaxCurrentRef = useRef({ x: 0, y: 0 });
+  const parallaxRafRef = useRef<number>(0);
+
+  const stepParallax = useCallback(() => {
+    const el = stageRef.current;
+    const cur = parallaxCurrentRef.current;
+    const tgt = parallaxTargetRef.current;
+    cur.x += (tgt.x - cur.x) * 0.08;
+    cur.y += (tgt.y - cur.y) * 0.08;
+    if (el) {
+      el.style.setProperty('--gx', cur.x.toFixed(4));
+      el.style.setProperty('--gy', cur.y.toFixed(4));
+    }
+    if (Math.abs(tgt.x - cur.x) > 0.002 || Math.abs(tgt.y - cur.y) > 0.002) {
+      parallaxRafRef.current = requestAnimationFrame(stepParallax);
+    } else {
+      parallaxRafRef.current = 0;
+    }
+  }, []);
 
   const syncPanState = useCallback(
     (commit: boolean) => {
@@ -181,6 +212,7 @@ export function SpatialGallery() {
   useEffect(() => {
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      if (parallaxRafRef.current) cancelAnimationFrame(parallaxRafRef.current);
     };
   }, []);
 
@@ -204,6 +236,18 @@ export function SpatialGallery() {
   };
 
   const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    // Update subtle mouse-depth parallax when hovering without dragging on fine pointers
+    if (!reduced && e.pointerType === 'mouse' && !pointerState.current.active && stageRef.current) {
+      const rect = stageRef.current.getBoundingClientRect();
+      parallaxTargetRef.current = {
+        x: clamp(((e.clientX - rect.left) / rect.width - 0.5) * 2, -1, 1),
+        y: clamp(((e.clientY - rect.top) / rect.height - 0.5) * 2, -1, 1),
+      };
+      if (!parallaxRafRef.current) {
+        parallaxRafRef.current = requestAnimationFrame(stepParallax);
+      }
+    }
+
     const p = pointerState.current;
     if (!p.active) return;
 
@@ -266,6 +310,16 @@ export function SpatialGallery() {
     openProject(id);
   };
 
+  const onPointerLeave = () => {
+    if (!reduced) {
+      parallaxTargetRef.current = { x: 0, y: 0 };
+      if (!parallaxRafRef.current) {
+        parallaxRafRef.current = requestAnimationFrame(stepParallax);
+      }
+    }
+    endPointer();
+  };
+
   return (
     <div>
       {/* Desktop: Unboxed Atmospheric Floating Editorial Collage */}
@@ -275,7 +329,7 @@ export function SpatialGallery() {
         onPointerMove={onPointerMove}
         onPointerUp={endPointer}
         onPointerCancel={endPointer}
-        onPointerLeave={endPointer}
+        onPointerLeave={onPointerLeave}
         className={`relative hidden h-[min(86svh,840px)] min-h-[700px] w-full overflow-hidden select-none lg:block ${
           dragging ? 'cursor-grabbing' : 'cursor-grab'
         }`}

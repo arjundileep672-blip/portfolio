@@ -164,8 +164,8 @@ export function Hero() {
 
           <h1
             id="hero-title"
-            className="relative select-none font-display font-black uppercase leading-[0.82] tracking-tightest"
-            style={{ fontSize: 'clamp(3.3rem, 15.5vw, 17rem)' }}
+            className="relative select-none font-display font-black uppercase leading-[0.84] tracking-tightest"
+            style={{ fontSize: 'clamp(3.4rem, 14.5vw, 16rem)' }}
             aria-label="ARJUN"
           >
             <span className="flex overflow-hidden" aria-hidden>
@@ -181,13 +181,13 @@ export function Hero() {
             </span>
           </h1>
 
-          <div className="mt-4 flex flex-col items-start gap-5 sm:mt-6 sm:gap-6">
+          <div className="mt-5 flex flex-col items-start gap-5 border-t border-noir-wineLine/60 pt-5 sm:mt-6 sm:gap-6 lg:pr-72">
             <SplitReveal
               as="p"
               text="Arjun Dileep — engineering multimodal geospatial AI (SATQUERY AI), end-to-end encrypted systems (Wire), and deep learning architectures."
               manual
               lineTag="line"
-              className="max-w-xl font-sans text-sm leading-relaxed text-noir-ivory/90 sm:text-base"
+              className="max-w-[52ch] font-sans text-sm leading-relaxed text-noir-ivory/90 sm:text-base"
             />
 
             <div data-hero="fade" className="pointer-events-auto flex flex-wrap items-center gap-2.5 sm:gap-3">

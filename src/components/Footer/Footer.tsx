@@ -113,12 +113,10 @@ export function Footer() {
         <div className="overflow-hidden py-6 sm:py-10" aria-hidden>
           <p
             ref={wordmarkRef}
-            className="select-none whitespace-nowrap font-display font-black uppercase leading-[0.82] tracking-tightest text-noir-ivory"
+            className="select-none whitespace-nowrap pb-[0.06em] font-display font-black uppercase leading-[0.88] tracking-tightest text-noir-ivory"
             style={{ fontSize: 'clamp(2.65rem, 16.8vw, 21rem)' }}
           >
-            AR
-            <span className="inline-block bg-noir-rose px-[0.04em] text-noir-deep">J</span>
-            UN
+            AR<span className="text-noir-rose">J</span>UN
           </p>
         </div>
 

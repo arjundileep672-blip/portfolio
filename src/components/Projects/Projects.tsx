@@ -5,11 +5,17 @@ import { scheduleScrollRefresh } from '@/animations/scrollConfig';
 import { ContourBackdrop } from '@/components/editorial/ContourBackdrop';
 import { SimulationPlate } from '@/components/editorial/SimulationPlate';
 import { ProjectExhibit } from '@/components/Projects/ProjectExhibit';
+import { SatqueryVqaRunner } from '@/components/Projects/SatqueryVqaRunner';
 import { Magnetic, ParallaxLayer, SectionTag, SplitReveal } from '@/components/ui/Motion';
 import { SceneFrame } from '@/components/SceneFrame/SceneFrame';
 import { experimentalProjects, projects, type Project, type ProjectStatus } from '@/data/projects';
 import { useUnbound } from '@/context/UnboundContext';
-import type { SatelliteLabInspectItem, SatelliteLabProps } from '@/scenes/types';
+import type {
+  SatelliteLabCommand,
+  SatelliteLabInspectItem,
+  SatelliteLabProps,
+  SatelliteSensorMode,
+} from '@/scenes/types';
 
 const SatelliteLab = lazy(() => import('@/scenes/SatelliteLab'));
 
@@ -54,6 +60,15 @@ function FeaturedProject({ p, idx }: { p: Project; idx: number }) {
   const { scrollTo } = useUnbound();
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [inspectedItem, setInspectedItem] = useState<SatelliteLabInspectItem | null>(null);
+  const [satCommand, setSatCommand] = useState<SatelliteLabCommand | null>(null);
+  const [satSensorMode, setSatSensorMode] = useState<SatelliteSensorMode>('optical');
+  const [satRegionId, setSatRegionId] = useState<string>('roi-delta');
+
+  const handleSatCommand = (cmd: SatelliteLabCommand) => {
+    setSatCommand(cmd);
+    setSatSensorMode(cmd.sensorMode);
+    setSatRegionId(cmd.regionId);
+  };
 
   useEffect(() => {
     scheduleScrollRefresh(480);
@@ -84,7 +99,13 @@ function FeaturedProject({ p, idx }: { p: Project; idx: number }) {
         >
           <SceneFrame<SatelliteLabProps>
             scene={SatelliteLab}
-            sceneProps={{ project: p, onSelectItem: setInspectedItem }}
+            sceneProps={{
+              project: p,
+              onSelectItem: setInspectedItem,
+              externalCommand: satCommand,
+              onSensorModeChange: setSatSensorMode,
+              onRegionChange: setSatRegionId,
+            }}
             label="SATQUERY AI Satellite Intelligence Lab"
             description="An interactive 3D Earth with orbiting optical and SAR satellites, selectable geographic regions, Optical versus SAR comparison modes, explainable AI overlays, and a 10-node multi-agent processing pipeline."
             fallback={
@@ -98,6 +119,12 @@ function FeaturedProject({ p, idx }: { p: Project; idx: number }) {
             className="h-[70svh] min-h-[500px] border border-line bg-ink sm:h-[76svh] lg:h-[78svh] lg:min-h-[580px] xl:h-[82svh] xl:min-h-[620px]"
           />
         </SimulationPlate>
+
+        <SatqueryVqaRunner
+          onCommand={handleSatCommand}
+          activeSensorMode={satSensorMode}
+          activeRegionId={satRegionId}
+        />
       </>
     ) : null;
 

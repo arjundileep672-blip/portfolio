@@ -16,7 +16,10 @@ interface ResNetGraphProps {
   playing: boolean;
   speed: number;
   skipEnabled: boolean;
+  passDirection: 'forward' | 'backward';
+  layerGain: number;
   fireSignalCounter: number;
+  backpropSignalCounter: number;
   resetSignalCounter: number;
   selectedLayer: number | null;
   selectedNeuron: NeuronInfo | null;
@@ -30,7 +33,10 @@ export function ResNetGraph({
   playing,
   speed,
   skipEnabled,
+  passDirection,
+  layerGain,
   fireSignalCounter,
+  backpropSignalCounter,
   resetSignalCounter,
   selectedLayer,
   selectedNeuron,
@@ -53,6 +59,7 @@ export function ResNetGraph({
   const simRef = useRef({
     phase: 0,
     burstWave: -10,
+    backpropWave: -10,
   });
 
   useEffect(() => {
@@ -62,9 +69,16 @@ export function ResNetGraph({
   }, [fireSignalCounter]);
 
   useEffect(() => {
+    if (backpropSignalCounter > 0) {
+      simRef.current.backpropWave = 6.5;
+    }
+  }, [backpropSignalCounter]);
+
+  useEffect(() => {
     if (resetSignalCounter > 0) {
       simRef.current.phase = 0;
       simRef.current.burstWave = -10;
+      simRef.current.backpropWave = -10;
     }
   }, [resetSignalCounter]);
 
@@ -155,9 +169,21 @@ export function ResNetGraph({
         simRef.current.burstWave = -10;
       }
     }
+    if (simRef.current.backpropWave >= -1.0) {
+      simRef.current.backpropWave -= dt * Math.max(speed, 0.8) * 3.0;
+      if (simRef.current.backpropWave < -1.5) {
+        simRef.current.backpropWave = -10;
+      }
+    }
 
-    const waveLayerPos = (simRef.current.phase % 7.5) - 0.5;
+    const isBackwardFlow =
+      passDirection === 'backward' || simRef.current.backpropWave >= -1.0;
+    const waveLayerPos =
+      passDirection === 'backward'
+        ? 6.5 - (simRef.current.phase % 7.5)
+        : (simRef.current.phase % 7.5) - 0.5;
     const burstLayerPos = simRef.current.burstWave;
+    const backpropLayerPos = simRef.current.backpropWave;
 
     // 1. Update Neuron sphere scales & emissive intensities
     neurons.forEach((n, idx) => {
@@ -166,12 +192,20 @@ export function ResNetGraph({
 
       const distToWave = Math.abs(n.layerIndex - waveLayerPos);
       const distToBurst = Math.abs(n.layerIndex - burstLayerPos);
+      const distToBackprop = Math.abs(n.layerIndex - backpropLayerPos);
       const waveExcitation = Math.max(0, 1 - distToWave * 0.85);
       const burstExcitation = Math.max(0, 1 - distToBurst * 0.95) * 1.35;
+      const backpropExcitation =
+        backpropLayerPos >= -1.0 ? Math.max(0, 1 - distToBackprop * 0.95) * 1.45 : 0;
 
-      // Without residual skip connections, deep layers (L3..L6) attenuate significantly
-      const depthAttenuation =
-        !skipEnabled && n.layerIndex >= 3 ? Math.max(0.18, 1 - (n.layerIndex - 2) * 0.24) : 1.0;
+      // In forward plain mode, deep layers (L3..L6) fade; in backward plain mode, early layers (L0..L5) vanish toward L0.
+      const depthAttenuation = isBackwardFlow
+        ? skipEnabled
+          ? Math.max(0.82, 1.0 - (6 - n.layerIndex) * 0.025)
+          : Math.max(0.14, Math.pow(layerGain, 6 - n.layerIndex))
+        : !skipEnabled && n.layerIndex >= 3
+        ? Math.max(0.18, 1 - (n.layerIndex - 2) * 0.24)
+        : 1.0;
 
       const isSelected =
         selectedNeuron?.layerIndex === n.layerIndex &&
@@ -179,7 +213,8 @@ export function ResNetGraph({
       const isLayerMatch = selectedLayer === null || selectedLayer === n.layerIndex;
 
       const excitement =
-        (n.baseBias * 0.4 + waveExcitation * 0.75 + burstExcitation) * depthAttenuation;
+        (n.baseBias * 0.4 + waveExcitation * 0.75 + burstExcitation + backpropExcitation) *
+        depthAttenuation;
       const targetScale =
         (isSelected ? 1.45 : isLayerMatch ? 1.0 : 0.78) * (1 + excitement * 0.28);
 
@@ -194,15 +229,25 @@ export function ResNetGraph({
       }
     });
 
-    // 2. Update Feed-Forward Signal Particles
+    // 2. Update Feed-Forward / Backward Gradient Signal Particles
     if (forwardPulsesRef.current && synapses.length > 0) {
       const stride = Math.max(1, Math.floor(synapses.length / forwardParticleCount));
       for (let i = 0; i < forwardParticleCount; i++) {
         const syn = synapses[(i * stride) % synapses.length];
         const t = (simRef.current.phase * 0.55 + (i % 7) * 0.14 + syn.fromLayer * 0.18) % 1.0;
-        dummy.position.lerpVectors(syn.from, syn.to, t);
+        if (isBackwardFlow) {
+          dummy.position.lerpVectors(syn.to, syn.from, t);
+        } else {
+          dummy.position.lerpVectors(syn.from, syn.to, t);
+        }
 
-        const attenuated = !skipEnabled && syn.fromLayer >= 3 ? 0.35 : 1.0;
+        const attenuated = isBackwardFlow
+          ? skipEnabled
+            ? 0.95
+            : Math.max(0.18, Math.pow(layerGain, 6 - syn.fromLayer))
+          : !skipEnabled && syn.fromLayer >= 3
+          ? 0.35
+          : 1.0;
         const layerVisible =
           selectedLayer === null ||
           syn.fromLayer === selectedLayer ||
@@ -224,10 +269,11 @@ export function ResNetGraph({
           continue;
         }
         const arc = skipArcs[i % skipArcs.length];
-        const t = (simRef.current.phase * 0.48 + (i / skipParticleCount)) % 1.0;
-        const pt = arc.curve.getPointAt(t);
+        const rawT = (simRef.current.phase * 0.48 + (i / skipParticleCount)) % 1.0;
+        const u = isBackwardFlow ? 1 - rawT : rawT;
+        const pt = arc.curve.getPointAt(u);
         dummy.position.copy(pt);
-        dummy.scale.setScalar(1.15);
+        dummy.scale.setScalar(isBackwardFlow ? 1.25 : 1.15);
         dummy.updateMatrix();
         skipPulsesRef.current.setMatrixAt(i, dummy.matrix);
       }

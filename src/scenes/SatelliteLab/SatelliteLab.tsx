@@ -10,8 +10,10 @@ import type {
   SatelliteSensorMode,
 } from '../types';
 import {
+  AGENT_PIPELINE_DATA,
   GEO_REGIONS_DATA,
   latLonToVector3,
+  regionToInspectItem,
   type AgentNodeData,
   type GeoRegionData,
   type SatelliteModelData,
@@ -114,12 +116,17 @@ export default function SatelliteLab({
   className,
   project = projects[0],
   onSelectItem,
+  externalCommand = null,
+  onSensorModeChange,
+  onRegionChange,
 }: SatelliteLabProps) {
   const [sensorMode, setSensorMode] = useState<SatelliteSensorMode>('optical');
   const [selectedItem, setSelectedItem] = useState<SatelliteLabInspectItem | null>(null);
   const [selectedRegion, setSelectedRegion] = useState<GeoRegionData>(GEO_REGIONS_DATA[0]);
+  const [activeAgentStep, setActiveAgentStep] = useState<number | null>(null);
   const [cameraTarget, setCameraTarget] = useState<THREE.Vector3>(DEFAULT_TARGET);
   const [resetTrigger, setResetTrigger] = useState<number>(0);
+  const lastCommandSeqRef = useRef<number>(-1);
 
   const [layers, setLayers] = useState<SatelliteLabLayers>({
     grid: true,
@@ -133,9 +140,54 @@ export default function SatelliteLab({
   });
 
   useEffect(() => {
+    if (!externalCommand || externalCommand.seq === lastCommandSeqRef.current) return;
+    lastCommandSeqRef.current = externalCommand.seq;
+
+    const targetRegion =
+      GEO_REGIONS_DATA.find((r) => r.id === externalCommand.regionId) ?? GEO_REGIONS_DATA[0];
+    setSelectedRegion(targetRegion);
+    setSensorMode(externalCommand.sensorMode);
+    setActiveAgentStep(externalCommand.activeAgentStep);
+
+    const step = externalCommand.activeAgentStep;
+    if (step !== null) {
+      setLayers((prev) => ({ ...prev, pipeline: true, explainability: true }));
+      if ([5, 6, 7, 10].includes(step)) {
+        const [x, y, z] = latLonToVector3(targetRegion.lat, targetRegion.lon, 0.65);
+        setCameraTarget(new THREE.Vector3(x, y, z));
+      } else {
+        const agent = AGENT_PIPELINE_DATA.find((a) => a.step === step);
+        if (agent) {
+          setCameraTarget(
+            new THREE.Vector3(
+              agent.position[0] * 0.45,
+              agent.position[1] * 0.55,
+              agent.position[2] * 0.45,
+            ),
+          );
+        }
+      }
+
+      if (step === 10 || externalCommand.highlightEvidence) {
+        const item = regionToInspectItem(targetRegion);
+        setSelectedItem(item);
+        onSelectItem?.(item);
+      } else {
+        setSelectedItem(null);
+        onSelectItem?.(null);
+      }
+    } else {
+      setSelectedItem(null);
+      onSelectItem?.(null);
+      setCameraTarget(DEFAULT_TARGET);
+    }
+  }, [externalCommand, onSelectItem]);
+
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && selectedItem) {
         setSelectedItem(null);
+        setActiveAgentStep(null);
         onSelectItem?.(null);
         setCameraTarget(DEFAULT_TARGET);
       }
@@ -147,6 +199,11 @@ export default function SatelliteLab({
     };
   }, [selectedItem, onSelectItem]);
 
+  const handleSensorModeChange = (mode: SatelliteSensorMode) => {
+    setSensorMode(mode);
+    onSensorModeChange?.(mode);
+  };
+
   const handleToggleLayer = (layer: keyof SatelliteLabLayers) => {
     setLayers((prev) => ({ ...prev, [layer]: !prev[layer] }));
   };
@@ -154,6 +211,8 @@ export default function SatelliteLab({
   const handleSelectRegion = (item: SatelliteLabInspectItem, region: GeoRegionData) => {
     setSelectedRegion(region);
     setSelectedItem(item);
+    setActiveAgentStep(null);
+    onRegionChange?.(region.id);
     onSelectItem?.(item);
     const [x, y, z] = latLonToVector3(region.lat, region.lon, 0.65);
     setCameraTarget(new THREE.Vector3(x, y, z));
@@ -161,12 +220,14 @@ export default function SatelliteLab({
 
   const handleSelectSatellite = (item: SatelliteLabInspectItem, _sat: SatelliteModelData) => {
     setSelectedItem(item);
+    setActiveAgentStep(null);
     onSelectItem?.(item);
     setCameraTarget(new THREE.Vector3(0, 0.1, 0));
   };
 
   const handleSelectAgent = (item: SatelliteLabInspectItem, agent: AgentNodeData) => {
     setSelectedItem(item);
+    setActiveAgentStep(agent.step);
     onSelectItem?.(item);
     setCameraTarget(
       new THREE.Vector3(
@@ -179,12 +240,14 @@ export default function SatelliteLab({
 
   const handleClearSelection = () => {
     setSelectedItem(null);
+    setActiveAgentStep(null);
     onSelectItem?.(null);
     setCameraTarget(DEFAULT_TARGET);
   };
 
   const handleResetCamera = () => {
     setSelectedItem(null);
+    setActiveAgentStep(null);
     onSelectItem?.(null);
     setCameraTarget(DEFAULT_TARGET);
     setResetTrigger((prev) => prev + 1);
@@ -198,7 +261,7 @@ export default function SatelliteLab({
       <ControlPanel
         project={project}
         sensorMode={sensorMode}
-        onChangeSensorMode={setSensorMode}
+        onChangeSensorMode={handleSensorModeChange}
         layers={layers}
         onToggleLayer={handleToggleLayer}
         selectedItem={selectedItem}
@@ -266,6 +329,7 @@ export default function SatelliteLab({
           visible={layers.pipeline}
           reducedMotion={reducedMotion}
           selectedId={selectedItem?.id ?? null}
+          activeStep={activeAgentStep}
           onSelect={handleSelectAgent}
         />
 

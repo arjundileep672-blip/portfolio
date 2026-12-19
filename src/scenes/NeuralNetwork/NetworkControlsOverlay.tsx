@@ -9,11 +9,14 @@ interface NetworkControlsOverlayProps {
   isPlaying: boolean;
   speed: number;
   skipEnabled: boolean;
+  passDirection: 'forward' | 'backward';
   onTogglePlay: () => void;
   onReset: () => void;
   onSpeedChange: (speed: number) => void;
   onSelectLayer: (layerIdx: number | null) => void;
   onFireSignal: () => void;
+  onFireBackprop: () => void;
+  onTogglePassDirection: () => void;
   onToggleSkip: () => void;
   onCloseNeuron: () => void;
 }
@@ -26,11 +29,14 @@ export default function NetworkControlsOverlay({
   isPlaying,
   speed,
   skipEnabled,
+  passDirection,
   onTogglePlay,
   onReset,
   onSpeedChange,
   onSelectLayer,
   onFireSignal,
+  onFireBackprop,
+  onTogglePassDirection,
   onToggleSkip,
   onCloseNeuron,
 }: NetworkControlsOverlayProps) {
@@ -62,6 +68,23 @@ export default function NetworkControlsOverlay({
               className="ub-btn min-h-[38px] shrink-0 border-acid px-2.5 py-1.5 text-[10px] font-semibold text-acid hover:bg-acid hover:text-ink sm:min-h-[32px] sm:px-3 sm:text-[11px]"
             >
               ⚡ Fire Signal
+            </button>
+
+            <button
+              type="button"
+              onClick={onFireBackprop}
+              className="ub-btn min-h-[38px] shrink-0 px-2.5 py-1.5 text-[10px] sm:min-h-[32px] sm:px-3 sm:text-[11px]"
+            >
+              Backprop ⟲
+            </button>
+
+            <button
+              type="button"
+              onClick={onTogglePassDirection}
+              aria-pressed={passDirection === 'backward'}
+              className="ub-btn min-h-[38px] shrink-0 px-2.5 py-1.5 text-[10px] sm:min-h-[32px] sm:px-3 sm:text-[11px]"
+            >
+              Pass: {passDirection === 'backward' ? 'BWD ∂L/∂x' : 'FWD x'}
             </button>
 
             <button

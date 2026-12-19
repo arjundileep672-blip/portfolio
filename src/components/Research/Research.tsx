@@ -5,6 +5,7 @@ import { scheduleScrollRefresh } from '@/animations/scrollConfig';
 import { ContourBackdrop } from '@/components/editorial/ContourBackdrop';
 import { SimulationPlate } from '@/components/editorial/SimulationPlate';
 import { ProjectExhibit } from '@/components/Projects/ProjectExhibit';
+import { ResNetGradientLab } from '@/components/Research/ResNetGradientLab';
 import { Magnetic, ParallaxLayer, SectionTag } from '@/components/ui/Motion';
 import { SceneFrame } from '@/components/SceneFrame/SceneFrame';
 import { useUnbound } from '@/context/UnboundContext';
@@ -148,6 +149,15 @@ export function Research() {
   const [open, setOpen] = useState<string | null>(null);
   const [neuron, setNeuron] = useState<NeuronInfo | null>(null);
   const [openNoteId, setOpenNoteId] = useState<string | null>(null);
+  const [skipEnabled, setSkipEnabled] = useState(true);
+  const [passDirection, setPassDirection] = useState<'forward' | 'backward'>('forward');
+  const [layerGain, setLayerGain] = useState(0.72);
+  const [backpropSignal, setBackpropSignal] = useState(0);
+
+  const handleFireBackprop = () => {
+    setPassDirection('backward');
+    setBackpropSignal((n) => n + 1);
+  };
 
   useEffect(() => {
     scheduleScrollRefresh(480);
@@ -166,7 +176,15 @@ export function Research() {
       >
         <SceneFrame<NeuralNetworkProps>
           scene={NeuralNetwork}
-          sceneProps={{ onNeuronSelect: setNeuron }}
+          sceneProps={{
+            onNeuronSelect: setNeuron,
+            skipEnabled,
+            onSkipChange: setSkipEnabled,
+            passDirection,
+            onPassDirectionChange: setPassDirection,
+            layerGain,
+            backpropPulseSignal: backpropSignal,
+          }}
           label="Neural network"
           description="A 3D neural network with layers of neurons, synapse lines and residual skip connections. Signals propagate through the layers. Controls allow play, pause, reset, speed and layer selection."
           fallback={
@@ -179,6 +197,15 @@ export function Research() {
           className="h-[70svh] min-h-[500px] border border-line bg-ink sm:h-[76svh] lg:h-[78svh] lg:min-h-[580px] xl:h-[82svh] xl:min-h-[620px]"
         />
       </SimulationPlate>
+      <ResNetGradientLab
+        skipEnabled={skipEnabled}
+        onSkipChange={setSkipEnabled}
+        passDirection={passDirection}
+        onPassDirectionChange={setPassDirection}
+        layerGain={layerGain}
+        onLayerGainChange={setLayerGain}
+        onFireBackprop={handleFireBackprop}
+      />
       <p className="sr-only" aria-live="polite">
         {neuron ? `Selected neuron ${neuron.neuronIndex} in ${neuron.layerName}` : ''}
       </p>

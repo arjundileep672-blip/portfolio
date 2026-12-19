@@ -93,16 +93,38 @@ export default function NeuralNetwork({
   engaged,
   className,
   onNeuronSelect,
+  skipEnabled: externalSkipEnabled,
+  onSkipChange,
+  passDirection: externalPassDirection,
+  onPassDirectionChange,
+  layerGain = 0.72,
+  backpropPulseSignal = 0,
 }: NeuralNetworkProps) {
   const [playing, setPlaying] = useState(true);
   const [speed, setSpeed] = useState(1.0);
-  const [skipEnabled, setSkipEnabled] = useState(true);
+  const [internalSkipEnabled, setInternalSkipEnabled] = useState(true);
+  const [internalPassDirection, setInternalPassDirection] = useState<'forward' | 'backward'>('forward');
   const [selectedLayer, setSelectedLayer] = useState<number | null>(null);
   const [selectedNeuron, setSelectedNeuron] = useState<NeuronInfo | null>(null);
   const [neuronRole, setNeuronRole] = useState<string | null>(null);
   const [cameraTarget, setCameraTarget] = useState<THREE.Vector3>(DEFAULT_TARGET);
   const [resetCounter, setResetCounter] = useState(0);
   const [fireSignalCounter, setFireSignalCounter] = useState(0);
+  const [localBackpropCounter, setLocalBackpropCounter] = useState(0);
+
+  const skipEnabled = externalSkipEnabled ?? internalSkipEnabled;
+  const passDirection = externalPassDirection ?? internalPassDirection;
+  const combinedBackpropCounter = backpropPulseSignal + localBackpropCounter;
+
+  const setSkip = (next: boolean) => {
+    setInternalSkipEnabled(next);
+    onSkipChange?.(next);
+  };
+
+  const setDirection = (next: 'forward' | 'backward') => {
+    setInternalPassDirection(next);
+    onPassDirectionChange?.(next);
+  };
 
   // Handle neuron selection
   const handleSelectNeuron = (info: NeuronInfo, role: string) => {
@@ -131,7 +153,13 @@ export default function NeuralNetwork({
 
   // Fire signal pulse
   const handleFireSignal = () => {
+    setDirection('forward');
     setFireSignalCounter((prev) => prev + 1);
+  };
+
+  const handleFireBackprop = () => {
+    setDirection('backward');
+    setLocalBackpropCounter((prev) => prev + 1);
   };
 
   // Reset view & simulation
@@ -141,6 +169,8 @@ export default function NeuralNetwork({
     setNeuronRole(null);
     onNeuronSelect?.(null);
     setSpeed(1.0);
+    setDirection('forward');
+    setSkip(true);
     setCameraTarget(DEFAULT_TARGET);
     setResetCounter((prev) => prev + 1);
   };
@@ -159,12 +189,15 @@ export default function NeuralNetwork({
         isPlaying={playing}
         speed={speed}
         skipEnabled={skipEnabled}
+        passDirection={passDirection}
         onTogglePlay={() => setPlaying((p) => !p)}
         onReset={handleReset}
         onSpeedChange={setSpeed}
         onSelectLayer={handleSelectLayer}
         onFireSignal={handleFireSignal}
-        onToggleSkip={() => setSkipEnabled((s) => !s)}
+        onFireBackprop={handleFireBackprop}
+        onTogglePassDirection={() => setDirection(passDirection === 'forward' ? 'backward' : 'forward')}
+        onToggleSkip={() => setSkip(!skipEnabled)}
         onCloseNeuron={() => {
           setSelectedNeuron(null);
           setNeuronRole(null);
@@ -198,7 +231,10 @@ export default function NeuralNetwork({
           playing={playing}
           speed={speed}
           skipEnabled={skipEnabled}
+          passDirection={passDirection}
+          layerGain={layerGain}
           fireSignalCounter={fireSignalCounter}
+          backpropSignalCounter={combinedBackpropCounter}
           resetSignalCounter={resetCounter}
           selectedLayer={selectedLayer}
           selectedNeuron={selectedNeuron}

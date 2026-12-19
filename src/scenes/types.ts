@@ -48,9 +48,20 @@ export interface SatelliteLabInspectItem {
   metrics?: { label: string; value: string }[];
 }
 
+export interface SatelliteLabCommand {
+  seq: number;
+  regionId: string;
+  sensorMode: SatelliteSensorMode;
+  activeAgentStep: number | null;
+  highlightEvidence?: boolean;
+}
+
 export interface SatelliteLabProps extends SceneBaseProps {
   project: import('@/data/projects').Project;
   onSelectItem?: (item: SatelliteLabInspectItem | null) => void;
+  externalCommand?: SatelliteLabCommand | null;
+  onSensorModeChange?: (mode: SatelliteSensorMode) => void;
+  onRegionChange?: (regionId: string) => void;
 }
 
 export interface NeuronInfo {
@@ -62,6 +73,12 @@ export interface NeuronInfo {
 
 export interface NeuralNetworkProps extends SceneBaseProps {
   onNeuronSelect?: (info: NeuronInfo | null) => void;
+  skipEnabled?: boolean;
+  onSkipChange?: (enabled: boolean) => void;
+  passDirection?: 'forward' | 'backward';
+  onPassDirectionChange?: (dir: 'forward' | 'backward') => void;
+  layerGain?: number;
+  backpropPulseSignal?: number;
 }
 
 export type PlaygroundProps = SceneBaseProps;
